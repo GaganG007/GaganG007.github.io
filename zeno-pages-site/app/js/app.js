@@ -97,31 +97,7 @@ function renderHistogram(arr){const w=900,h=250,pad={l:44,r:20,t:15,b:35},cw=w-p
 function renderPie(arr){const total=arr.reduce((n,a)=>n+a.total,0),done=arr.reduce((n,a)=>n+a.done,0),pct=total?Math.round(done/total*100):0;return `<div class="pie-wrap"><div class="pie-ring" style="--done-angle:${pct*3.6}deg"><div class="pie-center"><strong>${pct}%</strong><span>COMPLETE</span></div></div><div class="legend-list"><div><i class="legend-dot"></i>Completed <b>${done}</b></div><div><i class="legend-dot pending"></i>Remaining <b>${Math.max(0,total-done)}</b></div><div class="small-text">${total} scheduled task occurrences across 14 days</div></div></div>`;}
 function renderInsights(){const arr=chartData(),total=arr.reduce((n,a)=>n+a.total,0),done=arr.reduce((n,a)=>n+a.done,0),focus=data.focusSessions.filter(s=>s.date>=shiftDate(today(),-29)&&s.date<=today()).reduce((n,s)=>n+s.minutes,0);$('insightRate').textContent=`${total?Math.round(done/total*100):0}%`;$('insightDone').textContent=String(done);$('insightFocus').textContent=focus>=60?`${(focus/60).toFixed(1)}h`:`${focus}m`;$('insightGoals').textContent=data.goals.filter(g=>goalProgress(g)===100).length;const box=$('insightChart');box.innerHTML=chartMode==='line'?renderLineChart(arr):chartMode==='histogram'?renderHistogram(arr):renderPie(arr);const body=$('insightTable');body.innerHTML='';arr.slice().reverse().forEach(a=>{const mins=data.focusSessions.filter(s=>s.date===a.date).reduce((n,s)=>n+s.minutes,0),tr=document.createElement('tr');[dateLabel(a.date,{weekday:'short',month:'short',day:'numeric'}),String(a.done),String(a.total),`${mins}m`,a.total?`${a.pct}%`:'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});}
 function render(){const map={home:renderHome,projects:renderProjects,planner:renderPlanner,focus:renderFocus,insights:renderInsights,notes:renderNotes,journey:renderJourney,activity:renderActivity,review:renderWeeklyReview};(map[currentView]||renderHome)();$('topDate').textContent=dateLabel(today(),{weekday:'short',month:'short',day:'numeric',year:'numeric'});}
-const WALLPAPER_MAP={
- home:{kind:'video',src:'assets/videos/home-red-tree.mp4',poster:'assets/images/home-red-tree-poster.webp'},
- focus:{kind:'video',src:'assets/videos/focus-temple.mp4',poster:'assets/images/focus-temple-poster.webp'},
- projects:{kind:'image',src:'assets/images/projects-staircase.webp'},
- planner:{kind:'image',src:'assets/images/planner-bridge.webp'},
- insights:{kind:'image',src:'assets/images/insights-fire.webp'},
-
-};
-function applyWallpaper(view){
- const layer=$('wallpaperLayer'),video=$('wallpaperVideo'),still=$('wallpaperStill');if(!layer||!video||!still)return;
- const spec=WALLPAPER_MAP[view]||WALLPAPER_MAP.home;layer.dataset.view=view;document.body.dataset.view=view;still.style.opacity='';
- const reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)||!!(navigator.connection&&navigator.connection.saveData);
- video.pause();video.style.display='block';
- if(spec.kind==='none'){
-   layer.classList.remove('is-video','is-static');layer.classList.add('is-none');video.removeAttribute('src');video.load();still.removeAttribute('src');return;
- }
- layer.classList.remove('is-none');
- if(spec.kind==='video'&&!reduced){
-   still.src=spec.poster;still.style.opacity='0';video.poster=spec.poster;video.src=spec.src;video.load();layer.classList.remove('is-static');layer.classList.add('is-video');
-   const play=video.play();if(play&&typeof play.catch==='function')play.catch(()=>{still.style.opacity='';layer.classList.remove('is-video');layer.classList.add('is-static');still.src=spec.poster;});
-   video.onerror=()=>{still.style.opacity='';layer.classList.remove('is-video');layer.classList.add('is-static');still.src=spec.poster;};
- }else{
-   layer.classList.remove('is-video');layer.classList.add('is-static');video.removeAttribute('src');video.load();still.src=spec.kind==='video'?spec.poster:spec.src;
- }
-}
+function applyWallpaper(){const layer=$('wallpaperLayer');if(layer)layer.remove();}
 function setView(view){currentView=view;document.body.dataset.view=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${view}`));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const labels={home:'Home',projects:'Projects',planner:'Planner',focus:'Focus',insights:'Insights',notes:'Notes',journey:'Journey',activity:'Activity',review:'Weekly review'};$('crumb').textContent=labels[view]||'Home';applyWallpaper(view);render();}
 function openProjectEditor(project){$('projectId').value=project?.id||'';$('projectTitle').value=project?.title||'';$('projectDescription').value=project?.description||'';$('projectDeadline').value=project?.deadline||'';$('projectStatus').value=project?.status||'active';$('projectModalTitle').textContent=project?'Edit project':'Create a project';openModal('projectModal');}
 function openGoalEditor(projectId,goal){if(!projectId&&goal)projectId=goal.projectId;if(!projectId){toast('Open a project before creating a goal.');return;}$('goalId').value=goal?.id||'';$('goalProjectId').value=projectId;$('goalTitle').value=goal?.title||'';$('goalDescription').value=goal?.description||'';$('goalStart').value=goal?.startDate||today();$('goalDeadline').value=goal?.deadline||shiftDate(today(),30);$('goalWeight').value=goal?.weight||1;$('goalStatus').value=goal?.status||'active';$('goalModalTitle').textContent=goal?'Edit goal':'Add a goal';openModal('goalModal');}

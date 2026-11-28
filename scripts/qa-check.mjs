@@ -32,6 +32,7 @@ try {
   if (!shellBlock) fail("Service-worker APP_SHELL list not found.");
   else {
     const assets = [...shellBlock[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    if (new Set(assets).size !== assets.length) fail("Service-worker precache list contains duplicate URLs.");
     for (const asset of assets) {
       const clean = asset.replace(/^\.\//, "");
       if (!fs.existsSync(path.join(app, clean))) fail("Precache asset missing: " + asset);
@@ -41,7 +42,7 @@ try {
 
   if (!String(manifest.version || "").includes("forest-sage")) fail("Manifest release identifier was not updated.");
   if (!String(manifest.theme_color || "").toLowerCase().includes("efece6")) fail("Manifest theme colour is not the new light theme.");
-  if (!sw.includes("zeno-app-shell-v11-forest-sage-crisp")) fail("Service-worker cache key was not bumped.");
+  if (!sw.includes("zeno-app-shell-v12-forest-sage-update-fix")) fail("Service-worker cache key was not bumped.");
   if (!html.includes('class="zeno-ember"')) fail("Light theme body class missing.");
   if (!html.includes('href="css/ember-theme.css"')) fail("New theme stylesheet not linked.");
   if (!html.includes('src="js/app-experience.js"')) fail("Experience layer script not linked.");

@@ -1,5 +1,5 @@
 /* ZENO PWA service worker — bump CACHE_NAME for every published app release. */
-const CACHE_NAME = 'zeno-app-shell-v11-forest-sage-crisp';
+const CACHE_NAME = 'zeno-app-shell-v12-forest-sage-update-fix';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css', './css/zeno-v2.css', './css/prototype.css', './css/ember-theme.css',
@@ -8,8 +8,7 @@ const APP_SHELL = [
   './assets/icons/zeno-desktop-192-v1-1-3.png',
   './assets/icons/zeno-desktop-512-v1-1-3.png',
   './assets/icons/zeno-desktop-maskable-512-v1-1-3.png',
-  './assets/images/zeno-app-mark-512.png', './assets/images/zeno-app-mark-192.png',
-  './assets/images/zeno-app-mark-512.png'
+  './assets/images/zeno-app-mark-512.png', './assets/images/zeno-app-mark-192.png'
 ];
 
 self.addEventListener('install', event => {

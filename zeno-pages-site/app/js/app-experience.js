@@ -12,6 +12,27 @@
     try { localStorage.setItem(key, value); } catch (_) {}
   }
 
+  function applyTheme(theme) {
+    var dark = theme === 'dark';
+    document.body.dataset.theme = dark ? 'dark' : 'light';
+    var button = document.getElementById('themeToggle');
+    if (button) {
+      button.textContent = dark ? 'Light mode' : 'Dark mode';
+      button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = dark ? '#111714' : '#EFECE6';
+  }
+  var savedTheme = safeStorageGet('zeno.theme', 'light');
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  var themeButton = document.getElementById('themeToggle');
+  if (themeButton) themeButton.addEventListener('click', function () {
+    var next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+    safeStorageSet('zeno.theme', next);
+    applyTheme(next);
+  });
+
   /* Rounded, accessible select popovers. Native select values remain canonical. */
   var enhancedSelects = new WeakSet();
   var selectId = 0;

@@ -41,7 +41,7 @@ try {
 
   if (!String(manifest.version || "").includes("forest-sage")) fail("Manifest release identifier was not updated.");
   if (!String(manifest.theme_color || "").toLowerCase().includes("efece6")) fail("Manifest theme colour is not the new light theme.");
-  if (!sw.includes("zeno-app-shell-v10-forest-sage")) fail("Service-worker cache key was not bumped.");
+  if (!sw.includes("zeno-app-shell-v11-forest-sage-crisp")) fail("Service-worker cache key was not bumped.");
   if (!html.includes('class="zeno-ember"')) fail("Light theme body class missing.");
   if (!html.includes('href="css/ember-theme.css"')) fail("New theme stylesheet not linked.");
   if (!html.includes('src="js/app-experience.js"')) fail("Experience layer script not linked.");
@@ -58,6 +58,26 @@ try {
     if (!experience.includes("select.select")) fail("Custom select enhancement logic missing.");
   }
   pass("Planner, rounded-select and hover-chart enhancement hooks exist.");
+
+  const themeCss = read(path.join(app, "css", "ember-theme.css"));
+  if (!themeCss.includes("body.zeno-ember #view-home .home-focus-ring::before") ||
+      !themeCss.includes("display:none!important;") ||
+      !themeCss.includes("body.zeno-ember #app .quick-capture")) {
+    fail("Home timer / task capture polish rules are missing.");
+  }
+  if (!themeCss.includes("body.zeno-ember #app #quickCaptureTitle") ||
+      !themeCss.includes("body.zeno-ember #app .note-title-input") ||
+      !themeCss.includes("body.zeno-ember #app button:focus-visible")) {
+    fail("Borderless writing surfaces or neutral focus states are missing.");
+  }
+  if (!themeCss.includes("body.zeno-ember #app *") ||
+      !themeCss.includes("backdrop-filter:none!important") ||
+      !themeCss.includes("zenoSharpEnter")) {
+    fail("Crisp, no-blur rendering rules are missing.");
+  }
+  if (themeCss.includes("filter:blur(2px)")) fail("Blur is still enabled in the page-entry animation.");
+  pass("Home timer, clean writing surfaces, neutral interactions and crisp rendering rules exist.");
+
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

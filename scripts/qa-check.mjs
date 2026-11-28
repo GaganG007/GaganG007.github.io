@@ -39,9 +39,9 @@ try {
     pass("Every service-worker precache asset exists.");
   }
 
-  if (!String(manifest.version || "").includes("ember-light")) fail("Manifest release identifier was not updated.");
-  if (!String(manifest.theme_color || "").toLowerCase().includes("f5f6f3")) fail("Manifest theme colour is not the new light theme.");
-  if (!sw.includes("zeno-app-shell-v9-ember-light")) fail("Service-worker cache key was not bumped.");
+  if (!String(manifest.version || "").includes("forest-sage")) fail("Manifest release identifier was not updated.");
+  if (!String(manifest.theme_color || "").toLowerCase().includes("efece6")) fail("Manifest theme colour is not the new light theme.");
+  if (!sw.includes("zeno-app-shell-v10-forest-sage")) fail("Service-worker cache key was not bumped.");
   if (!html.includes('class="zeno-ember"')) fail("Light theme body class missing.");
   if (!html.includes('href="css/ember-theme.css"')) fail("New theme stylesheet not linked.");
   if (!html.includes('src="js/app-experience.js"')) fail("Experience layer script not linked.");

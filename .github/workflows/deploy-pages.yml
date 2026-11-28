@@ -26,11 +26,11 @@ jobs:
 
       - name: Verify ZENO site structure
         run: |
-          test -f index.html
-          test -f app/index.html
-          test -f app/manifest.webmanifest
-          test -f app/sw.js
-          test -f app/js/install-gate.js
+          test -f zeno-pages-site/index.html
+          test -f zeno-pages-site/app/index.html
+          test -f zeno-pages-site/app/manifest.webmanifest
+          test -f zeno-pages-site/app/sw.js
+          test -f zeno-pages-site/app/js/install-gate.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -38,7 +38,7 @@ jobs:
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: zeno-pages-site
 
       - name: Deploy website
         id: deployment

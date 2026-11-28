@@ -1,5 +1,5 @@
 /* ZENO PWA service worker — bump CACHE_NAME for every published app release. */
-const CACHE_NAME = 'zeno-app-shell-v10-forest-sage';
+const CACHE_NAME = 'zeno-app-shell-v11-forest-sage-crisp';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css', './css/zeno-v2.css', './css/prototype.css', './css/ember-theme.css',

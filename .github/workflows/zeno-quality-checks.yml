@@ -2,7 +2,7 @@ name: ZENO Quality Checks
 
 on:
   push:
-    branches: ["main", "zeno-1.1.3-redesign"]
+    branches: ["main", "zeno-1.1.3-redesign", "zeno-1.1.6-service-worker-repair"]
   pull_request:
     branches: ["main"]
 

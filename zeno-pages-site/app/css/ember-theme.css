@@ -860,8 +860,8 @@ body.zeno-ember #app .toast {background:var(--zeno-surface)!important;color:var(
 body.zeno-ember #themeToggle {white-space:nowrap;min-width:112px}
 body.zeno-ember .view.active {animation:zenoPageEnter .34s cubic-bezier(.2,.78,.2,1) both!important}
 @keyframes zenoPageEnter {
-  from {opacity:0;transform:translate3d(0,14px,0);filter:blur(2px)}
-  to {opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+  from {opacity:0;transform:translate3d(0,6px,0)}
+  to {opacity:1;transform:translate3d(0,0,0)}
 }
 body.zeno-ember #app .card,
 body.zeno-ember #app .project-card,
@@ -898,3 +898,139 @@ body.zeno-ember #app .modal.show .modal-card {animation:zenoModalEnter .24s cubi
     transition-duration:.01ms!important;scroll-behavior:auto!important;
   }
 }
+
+
+/* ==========================================================
+   ZENO 1.1.5 — CRISP INTERACTION POLISH
+   ========================================================== */
+
+/* Remove the progress strip from the Home-page focus timer only.
+   Timer state and live time display continue working normally. */
+body.zeno-ember #view-home .home-focus-ring::before {
+  display:none!important;
+  content:none!important;
+}
+
+/* Capture and note writing should feel like open writing surfaces,
+   not fields trapped inside outlined rectangles. */
+body.zeno-ember #app .quick-capture {
+  border:0!important;
+  border-top:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  padding-top:0!important;
+}
+body.zeno-ember #app #quickCaptureTitle {
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:0!important;
+  padding-left:2px!important;
+  padding-right:2px!important;
+}
+body.zeno-ember #app .note-title-input,
+body.zeno-ember #app .note-body-input {
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+
+/* Remove the orange focus ring from click and keyboard states.
+   A lighter surface gives feedback without drawing an outline. */
+body.zeno-ember #app button:focus,
+body.zeno-ember #app button:focus-visible,
+body.zeno-ember #app [role="button"]:focus,
+body.zeno-ember #app [role="button"]:focus-visible,
+body.zeno-ember #app .ember-select-trigger:focus,
+body.zeno-ember #app .ember-select-trigger:focus-visible {
+  outline:none!important;
+  outline-offset:0!important;
+  box-shadow:none!important;
+}
+body.zeno-ember #app button:focus:not(.primary):not(.nav-btn.active),
+body.zeno-ember #app button:focus-visible:not(.primary):not(.nav-btn.active),
+body.zeno-ember #app [role="button"]:focus,
+body.zeno-ember #app [role="button"]:focus-visible,
+body.zeno-ember #app .ember-select-trigger:focus,
+body.zeno-ember #app .ember-select-trigger:focus-visible {
+  background:color-mix(in srgb,var(--zeno-surface) 86%,white 14%)!important;
+  border-color:var(--zeno-border)!important;
+  color:var(--zeno-text)!important;
+}
+body.zeno-ember #app button.primary:focus,
+body.zeno-ember #app button.primary:focus-visible {
+  filter:brightness(1.08);
+}
+body.zeno-ember #app .field:focus,
+body.zeno-ember #app .select:focus,
+body.zeno-ember #app .textarea:focus,
+body.zeno-ember #app input:focus,
+body.zeno-ember #app textarea:focus {
+  outline:none!important;
+  border-color:var(--zeno-border)!important;
+  box-shadow:none!important;
+  background:color-mix(in srgb,var(--zeno-task) 72%,var(--zeno-surface) 28%)!important;
+}
+body.zeno-ember #app #quickCaptureTitle:focus,
+body.zeno-ember #app .note-title-input:focus,
+body.zeno-ember #app .note-body-input:focus {
+  border:0!important;
+  box-shadow:none!important;
+  background:color-mix(in srgb,var(--zeno-surface) 42%,transparent)!important;
+}
+body.zeno-ember #app .ember-select-trigger[aria-expanded="true"] {
+  border-color:var(--zeno-border)!important;
+  box-shadow:none!important;
+  background:color-mix(in srgb,var(--zeno-surface) 86%,white 14%)!important;
+}
+body.zeno-ember #app .ember-select-option[aria-selected="true"],
+body.zeno-ember #app .project-card.selected,
+body.zeno-ember #app .note-list-item.active {
+  border-color:var(--zeno-border)!important;
+  box-shadow:none!important;
+}
+body.zeno-ember #app .project-card.selected,
+body.zeno-ember #app .note-list-item.active {
+  background:color-mix(in srgb,var(--zeno-task) 84%,var(--zeno-surface) 16%)!important;
+  color:var(--zeno-text)!important;
+}
+
+/* Crisp rendering: remove glass blur and blur filters across the app shell.
+   Surfaces stay solid and text/vector UI remains sharp during transitions. */
+body.zeno-ember #app,
+body.zeno-ember #app *,
+body.zeno-ember #app *::before,
+body.zeno-ember #app *::after,
+body.zeno-ember .modal,
+body.zeno-ember .modal-card,
+body.zeno-ember .sidebar,
+body.zeno-ember .topbar {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.zeno-ember .wallpaper-layer {display:none!important}
+body.zeno-ember .sidebar,
+body.zeno-ember .topbar,
+body.zeno-ember .modal,
+body.zeno-ember .modal-card {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.zeno-ember .sidebar {background:var(--zeno-surface)!important}
+body.zeno-ember .topbar {background:var(--zeno-surface)!important}
+body.zeno-ember .modal {background:rgba(17,23,20,.34)!important}
+body.zeno-ember .view {filter:none!important;will-change:auto!important}
+body.zeno-ember .view.active {
+  animation:zenoSharpEnter .2s cubic-bezier(.2,.78,.2,1) both!important;
+}
+@keyframes zenoSharpEnter {
+  from {opacity:0;transform:translate3d(0,5px,0)}
+  to {opacity:1;transform:translate3d(0,0,0)}
+}
+body.zeno-ember #app svg {shape-rendering:geometricPrecision}
+body.zeno-ember #app img {image-rendering:auto}

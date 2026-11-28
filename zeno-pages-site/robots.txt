@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Add a Sitemap: https://your-real-domain/sitemap.xml line after the domain is configured.

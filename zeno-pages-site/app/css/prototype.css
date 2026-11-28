@@ -1,0 +1,217 @@
+/* ZENO desktop prototype — install gate, sidebar, and restrained accents */
+#app[hidden], #installGate[hidden] { display: none !important; }
+
+/* Install-first browser gate */
+body.install-required { min-height:100vh; overflow:hidden; }
+.install-gate {
+  position:fixed; inset:0; z-index:99999; display:grid; place-items:center;
+  overflow-y:auto; padding:32px 20px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(195,157,92,.13),transparent 42%),#050506;
+}
+.install-gate-card {
+  width:min(560px,100%); padding:clamp(28px,5vw,52px); text-align:center;
+  border:1px solid rgba(255,255,255,.16); border-radius:26px;
+  background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025)),rgba(9,9,10,.86);
+  box-shadow:0 30px 100px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.12);
+  backdrop-filter:blur(32px) saturate(1.2); -webkit-backdrop-filter:blur(32px) saturate(1.2);
+}
+.install-gate-mark { display:block; width:94px; height:94px; object-fit:contain; margin:0 auto 22px; border-radius:20px; box-shadow:0 10px 36px rgba(0,0,0,.38); }
+.install-gate-eyebrow { color:#c8ad7b; font:9px var(--mono); letter-spacing:.24em; }
+.install-gate-card h1 { margin:15px 0 12px; color:#f5f1e7; font:600 clamp(30px,5vw,44px)/1.05 var(--sans); letter-spacing:-.06em; }
+.install-gate-copy { max-width:430px; margin:0 auto; color:#b3b2ae; font-size:13px; line-height:1.8; }
+.install-gate-button { min-width:220px; margin-top:25px; padding:14px 20px !important; color:#0a0907 !important; background:linear-gradient(135deg,#f4eddd,#d2b986) !important; border-color:rgba(238,220,181,.8) !important; box-shadow:0 12px 34px rgba(191,153,88,.19) !important; }
+.install-gate-button:hover { transform:translateY(-2px); box-shadow:0 16px 40px rgba(191,153,88,.27) !important; }
+.install-gate-status { min-height:18px; margin:13px 0 0; color:#999994; font-size:10px; line-height:1.55; }
+.install-gate-manual { margin-top:18px; padding:15px 17px; border:1px solid rgba(255,255,255,.12); border-radius:13px; color:#bcbcb8; text-align:left; font-size:11px; line-height:1.7; background:rgba(255,255,255,.035); }
+.install-gate-manual strong { color:#eee8dc; }
+.install-gate-manual ol { margin:8px 0 0; padding-left:19px; }
+.install-gate-back { display:inline-block; margin-top:24px; color:#898983; font-size:10px; text-decoration:none; }
+.install-gate-back:hover { color:#fff; }
+
+/* Desktop: expanded ChatGPT-style navigation, with independent nav scrolling. */
+@media (min-width:721px) {
+  .app { grid-template-columns:260px minmax(0,1fr) !important; transition:grid-template-columns .3s cubic-bezier(.2,.8,.2,1) !important; }
+  .app.collapsed { grid-template-columns:82px minmax(0,1fr) !important; }
+  .sidebar { position:sticky !important; top:0; align-self:start; display:flex !important; flex-direction:column !important; width:100%; height:100vh; height:100dvh; min-width:0; min-height:0; max-height:100dvh; padding:13px 12px 14px !important; overflow:hidden !important; }
+  .sidebar > .brand { display:grid !important; grid-template-columns:42px minmax(0,1fr) 36px; align-items:center; gap:10px; width:100%; min-width:0; min-height:68px; flex:0 0 auto; padding:4px 0 12px !important; }
+  .sidebar .brand-mark { display:grid !important; place-items:center; width:42px !important; height:42px !important; min-width:42px; flex:0 0 42px; padding:0 !important; margin:0; border:0 !important; border-radius:11px !important; background:transparent !important; box-shadow:none !important; animation:none !important; overflow:hidden; }
+  .sidebar .brand-mark img { display:block; width:100% !important; height:100% !important; object-fit:contain; border-radius:10px !important; filter:none !important; }
+  .sidebar .brand-copy { display:block !important; min-width:0; overflow:hidden; white-space:nowrap; }
+  .sidebar .brand-name { color:#f5f0e6; letter-spacing:.2em; }
+  .sidebar .brand-sub { color:#9c927f; font-size:7px !important; letter-spacing:.12em; }
+  .sidebar .collapse-btn { position:static !important; display:grid !important; place-items:center; width:36px; height:36px; min-width:36px; min-height:36px; padding:0 !important; margin:0 !important; border:1px solid transparent; border-radius:10px; background:transparent; color:rgba(255,255,255,.68); cursor:pointer; }
+  .sidebar .collapse-btn:hover { background:rgba(255,255,255,.075); color:#fff; }
+  .sidebar .collapse-btn svg { display:block; width:21px; height:21px; transition:transform .25s ease; }
+  .sidebar .collapse-text { display:none !important; }
+  .sidebar > .nav-label { display:block !important; flex:0 0 auto; padding:0 10px; margin:9px 0 9px; white-space:nowrap; }
+  .sidebar > .nav { display:flex !important; flex:1 1 auto !important; flex-direction:column !important; align-items:stretch; justify-content:flex-start; width:100%; min-width:0; min-height:0; gap:5px; margin:0; padding:0 0 6px !important; overflow-x:hidden !important; overflow-y:auto !important; scrollbar-width:none; overscroll-behavior:contain; }
+  .sidebar > .nav::-webkit-scrollbar { display:none !important; }
+  .sidebar .nav-label-secondary { display:block !important; flex:0 0 auto; white-space:nowrap; }
+  .sidebar .nav-divider { display:block !important; flex:0 0 1px; width:calc(100% - 14px); height:1px; margin:9px 7px; }
+  .sidebar .nav-btn { position:relative; display:flex !important; flex:0 0 auto; align-items:center; justify-content:flex-start; width:100%; min-width:0; min-height:45px; gap:12px; padding:9px 11px; overflow:hidden; border-radius:12px; white-space:nowrap; text-align:left; transform:none !important; }
+  .sidebar .nav-btn .nav-ico { display:grid !important; place-items:center; width:21px; height:21px; flex:0 0 21px; margin:0; }
+  .sidebar .nav-btn .nav-ico svg { display:block; width:21px !important; height:21px !important; }
+  .sidebar .nav-btn .nav-text { display:block !important; flex:1 1 auto; min-width:0; width:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sidebar .nav-btn .nav-count { display:grid !important; flex:0 0 auto; margin-left:auto; }
+  .sidebar .nav-btn:hover { transform:none !important; background:rgba(255,255,255,.065); }
+  .sidebar .nav-btn.active { background:rgba(var(--scene-accent-rgb),.10) !important; border-color:rgba(var(--scene-accent-rgb),.12) !important; box-shadow:none !important; }
+  .sidebar .nav-btn.active::after { background:var(--scene-accent); opacity:1; }
+  .sidebar .nav-btn.active .nav-ico { color:var(--scene-accent) !important; }
+
+  /* Collapsed rail: app mark + control at top, then centered icons only. */
+  .app.collapsed .sidebar { padding:12px 10px 14px !important; }
+  .app.collapsed .sidebar > .brand { display:grid !important; grid-template-columns:1fr; grid-template-rows:40px 34px; align-content:center; justify-items:center; gap:7px; min-height:88px; padding:2px 0 9px !important; }
+  .app.collapsed .sidebar .brand-mark { grid-row:1; grid-column:1; width:40px !important; height:40px !important; min-width:40px; flex:0 0 40px; }
+  .app.collapsed .sidebar .brand-copy, .app.collapsed .sidebar .nav-label, .app.collapsed .sidebar .nav-divider, .app.collapsed .sidebar .nav-text, .app.collapsed .sidebar .nav-count, .app.collapsed .sidebar .collapse-text { display:none !important; }
+  .app.collapsed .sidebar .collapse-btn { grid-row:2; grid-column:1; width:34px; height:34px; min-width:34px; min-height:34px; }
+  .app.collapsed .sidebar .collapse-btn svg { transform:rotate(180deg); }
+  .app.collapsed .sidebar > .nav { align-items:center; gap:7px; padding:8px 0 !important; }
+  .app.collapsed .sidebar .nav-btn { display:flex !important; align-items:center; justify-content:center; width:56px; min-width:56px; max-width:56px; height:46px; min-height:46px; margin:0 auto; padding:0; gap:0; overflow:hidden; border-radius:13px; }
+  .app.collapsed .sidebar .nav-btn .nav-ico { width:22px; height:22px; flex:0 0 22px; margin:0; }
+  .app.collapsed .sidebar .nav-btn .nav-ico svg { width:22px !important; height:22px !important; }
+  .app.collapsed .sidebar .nav-btn::after { display:none !important; }
+}
+
+/* Scene accents are restrained highlights, not tinted cards or body text. */
+body[data-view="home"] { --scene-accent:#d77c68 !important; --scene-accent-rgb:215,124,104 !important; }
+body[data-view="focus"] { --scene-accent:#a9c6d7 !important; --scene-accent-rgb:169,198,215 !important; }
+body[data-view="projects"] { --scene-accent:#d6b78d !important; --scene-accent-rgb:214,183,141 !important; }
+body[data-view="planner"] { --scene-accent:#d99a62 !important; --scene-accent-rgb:217,154,98 !important; }
+body[data-view="insights"] { --scene-accent:#ed8750 !important; --scene-accent-rgb:237,135,80 !important; }
+body[data-view="notes"] { --scene-accent:#d3b98b !important; --scene-accent-rgb:211,185,139 !important; }
+body[data-view="journey"] { --scene-accent:#d6b78d !important; --scene-accent-rgb:214,183,141 !important; }
+body[data-view="activity"] { --scene-accent:#b4c1ca !important; --scene-accent-rgb:180,193,202 !important; }
+body[data-view="review"] { --scene-accent:#c9bca8 !important; --scene-accent-rgb:201,188,168 !important; }
+#app .nav-btn.active { background:rgba(var(--scene-accent-rgb),.10) !important; border-color:rgba(var(--scene-accent-rgb),.12) !important; box-shadow:none !important; }
+#app .nav-btn.active .nav-ico { color:var(--scene-accent) !important; }
+#app .progress-fill { background:linear-gradient(90deg,var(--scene-accent),rgba(255,255,255,.96)) !important; box-shadow:0 0 14px rgba(var(--scene-accent-rgb),.22); }
+#app .chart-line { stroke:var(--scene-accent) !important; }
+#app .chart-point { fill:#fff !important; stroke:var(--scene-accent) !important; }
+#app .chart-bar { fill:var(--scene-accent) !important; }
+#app .timer-ring { background:conic-gradient(var(--scene-accent) var(--timer-p,0%),rgba(255,255,255,.10) 0) !important; box-shadow:0 0 34px rgba(var(--scene-accent-rgb),.17),inset 0 0 24px rgba(var(--scene-accent-rgb),.045); }
+#app .btn.primary { transition:box-shadow .22s ease,transform .22s ease; }
+#app .btn.primary:hover { box-shadow:0 0 0 1px rgba(var(--scene-accent-rgb),.22),0 9px 28px rgba(var(--scene-accent-rgb),.24) !important; }
+
+@media (max-width:720px) {
+  #installGate { padding:18px 14px; }
+  .install-gate-card { padding:25px 20px; }
+  .install-gate-mark { width:82px; height:82px; }
+  /* Keep existing horizontal mobile navigation, with labels visible. */
+  .app.collapsed .sidebar .nav-text { display:block !important; }
+  .app.collapsed .sidebar .nav-btn { display:grid !important; grid-template-rows:20px auto; justify-items:center; align-content:center; flex:0 0 62px; width:62px; min-width:62px; max-width:62px; height:60px; min-height:60px; padding:5px 3px; gap:4px; }
+}
+@media (prefers-reduced-motion:reduce) { .sidebar,.nav-btn,.collapse-btn,.install-gate-button { transition:none !important; } }
+
+
+/* ==========================================================
+   ZENO — IN-APP UPDATE NOTICE
+   New releases download in the background. Users choose when
+   to restart into the update; existing IndexedDB data remains.
+   ========================================================== */
+.zeno-update-notice {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 12000;
+  width: min(470px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(33,34,36,.96), rgba(10,11,13,.97));
+  color: #f6f6f3;
+  box-shadow: 0 24px 75px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.11);
+  backdrop-filter: blur(28px) saturate(1.2);
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+}
+.zeno-update-notice[hidden] { display: none !important; }
+.zeno-update-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 20px;
+}
+.zeno-update-copy { min-width: 0; }
+.zeno-update-copy strong { display: block; font-size: 13px; font-weight: 650; }
+.zeno-update-copy p { margin: 5px 0 0; color: #b8bac0; font-size: 10px; line-height: 1.55; }
+.zeno-update-actions {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.zeno-update-actions .btn { min-width: 112px; }
+.zeno-update-later {
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #c1c3c8;
+  font-size: 10px;
+}
+.zeno-update-later:hover { background: rgba(255,255,255,.07); color: #fff; }
+@media (max-width: 720px) {
+  .zeno-update-notice { right: 12px; bottom: calc(104px + env(safe-area-inset-bottom)); }
+}
+
+/* ==========================================================
+   ZENO 1.1.2 — HIDE ALL SCROLLBAR CHROME
+   Keep scrolling available everywhere (wheel, trackpad, touch,
+   keyboard and internal panels); remove only the visual tracks.
+   ========================================================== */
+html,
+body,
+#app,
+#installGate,
+#app *,
+#installGate *,
+* {
+  scrollbar-width: none !important;       /* Firefox */
+  -ms-overflow-style: none !important;    /* legacy Edge / IE */
+}
+
+*,
+*::before,
+*::after {
+  /* Do not change overflow here: scrollable content must stay reachable. */
+}
+
+::-webkit-scrollbar,
+*::-webkit-scrollbar,
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-corner,
+*::-webkit-scrollbar-button,
+*::-webkit-resizer {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* Preserve hidden-scrollbar horizontal and vertical scroll interactions. */
+#app,
+#app .nav,
+#app .notes-list,
+#app .palette-results,
+#app .table-wrap,
+#app .modal-card,
+#app .modal,
+#app .sidebar,
+#app .main,
+#installGate {
+  overscroll-behavior: contain;
+}
+

@@ -508,3 +508,393 @@ body.zeno-ember .review-list{color:#444A41}
     transition-duration:.01ms!important;
   }
 }
+
+
+/* ==========================================================
+   ZENO 1.1.4 — FOREST SAGE THEMES
+   Light and dark values follow the palette supplied by the user.
+   ========================================================== */
+body.zeno-ember {
+  --zeno-bg:#EFECE6;
+  --zeno-surface:#F7F5F0;
+  --zeno-task:#E6E2D8;
+  --zeno-text:#1C241E;
+  --zeno-secondary:#4A574E;
+  --zeno-muted:#738277;
+  --zeno-accent:#3B7A57;
+  --zeno-on-accent:#FFFFFF;
+  --zeno-border:#D8D3C8;
+  --zeno-soft-shadow:0 8px 24px rgba(34,43,36,.055);
+  background:var(--zeno-bg)!important;
+  color:var(--zeno-text)!important;
+  color-scheme:light;
+  transition:background-color .24s ease,color .24s ease;
+}
+body.zeno-ember[data-theme="dark"] {
+  --zeno-bg:#111714;
+  --zeno-surface:#1A231E;
+  --zeno-task:#232E28;
+  --zeno-text:#F2F5F3;
+  --zeno-secondary:#B8C4BC;
+  --zeno-muted:#7D8C83;
+  --zeno-accent:#52B788;
+  --zeno-on-accent:#0E1712;
+  --zeno-border:#2C3A32;
+  --zeno-soft-shadow:0 10px 30px rgba(0,0,0,.18);
+  color-scheme:dark;
+}
+body.zeno-ember,
+body.zeno-ember #app,
+body.zeno-ember .main {
+  background-color:var(--zeno-bg)!important;
+  color:var(--zeno-text)!important;
+}
+body.zeno-ember .sidebar,
+body.zeno-ember .topbar,
+body.zeno-ember .card,
+body.zeno-ember .panel,
+body.zeno-ember .goal-card,
+body.zeno-ember .project-card,
+body.zeno-ember .metric-box,
+body.zeno-ember .quick-action,
+body.zeno-ember .calendar-panel,
+body.zeno-ember .timer-card,
+body.zeno-ember .settings-card,
+body.zeno-ember .notes-library,
+body.zeno-ember .note-editor-shell,
+body.zeno-ember .journey-destination,
+body.zeno-ember .journey-milestone-card,
+body.zeno-ember .review-hero,
+body.zeno-ember .review-score {
+  background:var(--zeno-surface)!important;
+  color:var(--zeno-text)!important;
+  border-color:var(--zeno-border)!important;
+  box-shadow:var(--zeno-soft-shadow)!important;
+}
+body.zeno-ember .sidebar {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.zeno-ember .topbar {
+  border-bottom:1px solid var(--zeno-border)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.zeno-ember .hero,
+body.zeno-ember #view-home .hero {
+  background:var(--zeno-surface)!important;
+  border:1px solid var(--zeno-border)!important;
+  box-shadow:var(--zeno-soft-shadow)!important;
+  color:var(--zeno-text)!important;
+}
+body.zeno-ember .hero::before,
+body.zeno-ember .hero::after {display:none!important;content:none!important}
+body.zeno-ember .hero h1,
+body.zeno-ember #view-home .hero h1,
+body.zeno-ember .hero p,
+body.zeno-ember #view-home .hero p,
+body.zeno-ember .hero .hero-kanji,
+body.zeno-ember #view-home .hero-kanji,
+body.zeno-ember .hero-stat strong,
+body.zeno-ember .hero-stat small {
+  color:var(--zeno-text)!important;
+}
+body.zeno-ember .hero .hero-kanji,
+body.zeno-ember #view-home .hero .hero-kanji {color:var(--zeno-muted)!important}
+body.zeno-ember .hero-stats {
+  background:var(--zeno-task)!important;
+  border:1px solid var(--zeno-border)!important;
+  backdrop-filter:none!important;
+}
+body.zeno-ember .hero-stat small {color:var(--zeno-secondary)!important}
+body.zeno-ember .hero-sep {background:var(--zeno-border)!important}
+
+/* Text contrast: no low-opacity secondary copy on the main surfaces. */
+body.zeno-ember #app,
+body.zeno-ember #app h1,
+body.zeno-ember #app h2,
+body.zeno-ember #app h3,
+body.zeno-ember #app strong,
+body.zeno-ember #app .page-title,
+body.zeno-ember #app .panel-title,
+body.zeno-ember #app .project-name,
+body.zeno-ember #app .goal-card h3,
+body.zeno-ember #app .task-name,
+body.zeno-ember #app .display-number,
+body.zeno-ember #app .date-title,
+body.zeno-ember #app .month-label,
+body.zeno-ember #app .timer-time,
+body.zeno-ember #app .timer-inner,
+body.zeno-ember #app .home-focus-ring-core,
+body.zeno-ember #app .home-focus-ring-core strong {
+  color:var(--zeno-text);
+}
+body.zeno-ember #app .page-sub,
+body.zeno-ember #app .panel-hint,
+body.zeno-ember #app .small-text,
+body.zeno-ember #app .task-meta,
+body.zeno-ember #app .project-meta,
+body.zeno-ember #app .field-label,
+body.zeno-ember #app .form-help,
+body.zeno-ember #app .legend,
+body.zeno-ember #app .legend-list,
+body.zeno-ember #app .progress-row,
+body.zeno-ember #app .crumb,
+body.zeno-ember #app .top-date,
+body.zeno-ember #app .nav-label,
+body.zeno-ember #app .brand-sub,
+body.zeno-ember #app .side-version,
+body.zeno-ember #app .status-copy,
+body.zeno-ember #app .modal-sub,
+body.zeno-ember #app .confirm-copy,
+body.zeno-ember #app .palette-result small,
+body.zeno-ember #app .note-list-date,
+body.zeno-ember #app .note-list-excerpt,
+body.zeno-ember #app .activity-entry-meta,
+body.zeno-ember #app .activity-entry-meta time,
+body.zeno-ember #app .home-activity-item time,
+body.zeno-ember #app .quiet-empty,
+body.zeno-ember #app .empty,
+body.zeno-ember #app .tag,
+body.zeno-ember #app .pill,
+body.zeno-ember #app .timer-mode,
+body.zeno-ember #app .timer-elapsed,
+body.zeno-ember #app .home-focus-ring-core span {
+  color:var(--zeno-secondary)!important;
+  opacity:1!important;
+}
+body.zeno-ember #app .eyebrow,
+body.zeno-ember #app .nav-label,
+body.zeno-ember #app .brand-sub,
+body.zeno-ember #app .side-version,
+body.zeno-ember #app .home-insights-foot,
+body.zeno-ember #app .note-editor-footer > span {
+  color:var(--zeno-muted)!important;
+  opacity:1!important;
+}
+body.zeno-ember #app .crumb strong {color:var(--zeno-text)!important}
+body.zeno-ember #app input::placeholder,
+body.zeno-ember #app textarea::placeholder {color:var(--zeno-secondary)!important;opacity:.86!important}
+body.zeno-ember #app td {color:var(--zeno-secondary)!important}
+body.zeno-ember #app th {color:var(--zeno-muted)!important}
+body.zeno-ember #app .task-row,
+body.zeno-ember #app .goal-task-row,
+body.zeno-ember #app .carry-row,
+body.zeno-ember #app .note-list-item,
+body.zeno-ember #app .home-note-item,
+body.zeno-ember #app .review-item,
+body.zeno-ember #app .quick-capture,
+body.zeno-ember #app .planner-filters {
+  background:var(--zeno-task)!important;
+  color:var(--zeno-text)!important;
+  border-color:var(--zeno-border)!important;
+}
+body.zeno-ember #app .task-row:hover,
+body.zeno-ember #app .note-list-item:hover,
+body.zeno-ember #app .home-note-item:hover {
+  background:var(--zeno-surface)!important;
+  border-color:var(--zeno-accent)!important;
+}
+body.zeno-ember #app .task-name,
+body.zeno-ember #app .note-list-item strong,
+body.zeno-ember #app .home-note-item strong {color:var(--zeno-text)!important}
+body.zeno-ember #app .task-meta,
+body.zeno-ember #app .project-meta,
+body.zeno-ember #app .note-list-date,
+body.zeno-ember #app .note-list-excerpt {color:var(--zeno-secondary)!important}
+body.zeno-ember #app .empty,
+body.zeno-ember #app .quiet-empty {
+  background:var(--zeno-task)!important;
+  border-color:var(--zeno-border)!important;
+  color:var(--zeno-secondary)!important;
+}
+body.zeno-ember #app .empty strong {color:var(--zeno-text)!important}
+body.zeno-ember #app .progress-track {background:var(--zeno-task)!important}
+body.zeno-ember #app .progress-fill {background:var(--zeno-accent)!important;box-shadow:none!important}
+body.zeno-ember #app .metric-box {background:var(--zeno-task)!important;border-color:var(--zeno-border)!important}
+body.zeno-ember #app .metric-box strong {color:var(--zeno-text)!important}
+body.zeno-ember #app .metric-box span {color:var(--zeno-secondary)!important}
+
+/* Forest-sage buttons, selected navigation, forms and control states. */
+body.zeno-ember #app .btn,
+body.zeno-ember #app .icon-btn,
+body.zeno-ember #app .ghost-btn,
+body.zeno-ember #app .preset,
+body.zeno-ember #app .chart-mode,
+body.zeno-ember #app .ember-view-btn,
+body.zeno-ember #app .ember-date-btn,
+body.zeno-ember #app .ember-select-trigger {
+  background:var(--zeno-surface)!important;
+  color:var(--zeno-secondary)!important;
+  border-color:var(--zeno-border)!important;
+}
+body.zeno-ember #app .btn.primary,
+body.zeno-ember #app .nav-btn.active,
+body.zeno-ember #app .chart-mode.active,
+body.zeno-ember #app .ember-view-btn.active,
+body.zeno-ember #app .ember-date-btn.today,
+body.zeno-ember #app .note-filter.active {
+  background:var(--zeno-accent)!important;
+  color:var(--zeno-on-accent)!important;
+  border-color:var(--zeno-accent)!important;
+  box-shadow:none!important;
+}
+body.zeno-ember #app .nav-btn.active .nav-ico {color:var(--zeno-on-accent)!important}
+body.zeno-ember #app .nav-btn::after {background:var(--zeno-accent)!important}
+body.zeno-ember #app .btn.primary:hover,
+body.zeno-ember #app .nav-btn.active:hover,
+body.zeno-ember #app .chart-mode.active:hover {
+  filter:brightness(1.05);
+}
+body.zeno-ember #app .btn:not(.primary):hover,
+body.zeno-ember #app .ghost-btn:hover,
+body.zeno-ember #app .icon-btn:hover {
+  background:var(--zeno-task)!important;
+  color:var(--zeno-text)!important;
+  border-color:var(--zeno-muted)!important;
+}
+body.zeno-ember #app .field,
+body.zeno-ember #app .select,
+body.zeno-ember #app .textarea,
+body.zeno-ember #app .note-title-input,
+body.zeno-ember #app .note-body-input {
+  background:var(--zeno-task)!important;
+  color:var(--zeno-text)!important;
+  border:1px solid var(--zeno-border)!important;
+  caret-color:var(--zeno-accent);
+}
+body.zeno-ember #app .select option {background:var(--zeno-surface);color:var(--zeno-text)}
+body.zeno-ember #app .field:focus,
+body.zeno-ember #app .select:focus,
+body.zeno-ember #app .textarea:focus,
+body.zeno-ember #app .note-title-input:focus,
+body.zeno-ember #app .note-body-input:focus {
+  border-color:var(--zeno-accent)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--zeno-accent) 16%,transparent)!important;
+}
+body.zeno-ember #app .ember-select-menu {background:var(--zeno-surface)!important;border-color:var(--zeno-border)!important}
+body.zeno-ember #app .ember-select-option {color:var(--zeno-text)!important}
+body.zeno-ember #app .ember-select-option[aria-selected="true"] {background:var(--zeno-task)!important;color:var(--zeno-text)!important;border-color:var(--zeno-accent)!important}
+body.zeno-ember #app .ember-select-check {color:var(--zeno-accent)!important}
+
+/* Both timers share the selected theme; neither uses a black face. */
+body.zeno-ember #view-focus .timer-card {
+  background:var(--zeno-surface)!important;
+  color:var(--zeno-text)!important;
+  border-color:var(--zeno-border)!important;
+}
+body.zeno-ember #view-focus .timer-ring {
+  width:min(360px,80vw)!important;
+  height:176px!important;
+  aspect-ratio:auto!important;
+  padding:3px!important;
+  border-radius:27px!important;
+  background:linear-gradient(var(--zeno-surface),var(--zeno-surface)) padding-box,
+    linear-gradient(90deg,var(--zeno-accent) var(--timer-p,0%),var(--zeno-border) var(--timer-p,0%)) border-box!important;
+  border:1px solid transparent!important;
+  box-shadow:var(--zeno-soft-shadow)!important;
+}
+body.zeno-ember #view-focus .timer-inner {
+  width:100%!important;height:100%!important;
+  border-radius:23px!important;
+  background:var(--zeno-task)!important;
+  color:var(--zeno-text)!important;
+  border:1px solid var(--zeno-border)!important;
+}
+body.zeno-ember #view-focus .timer-time,
+body.zeno-ember #view-focus .timer-mode,
+body.zeno-ember #view-focus .timer-elapsed {color:var(--zeno-text)!important}
+body.zeno-ember #view-focus .timer-mode,
+body.zeno-ember #view-focus .timer-elapsed {color:var(--zeno-secondary)!important}
+body.zeno-ember #view-focus .timer-presets .preset {background:var(--zeno-task)!important;color:var(--zeno-secondary)!important;border-color:var(--zeno-border)!important}
+body.zeno-ember #view-focus .timer-presets .preset.active {background:var(--zeno-accent)!important;color:var(--zeno-on-accent)!important;border-color:var(--zeno-accent)!important}
+body.zeno-ember #view-home .home-focus-layout {grid-template-columns:142px minmax(0,1fr)!important;gap:18px}
+body.zeno-ember #view-home .home-focus-ring {
+  position:relative;width:138px!important;height:86px!important;aspect-ratio:auto!important;
+  border-radius:19px!important;padding:0!important;
+  background:var(--zeno-task)!important;
+  border:1px solid var(--zeno-border)!important;
+  box-shadow:none!important;filter:none!important;overflow:hidden;
+}
+body.zeno-ember #view-home .home-focus-ring::before {
+  content:"";position:absolute;left:10px;right:10px;bottom:9px;height:4px;
+  border-radius:99px;background:linear-gradient(90deg,var(--zeno-accent) var(--timer-p,0%),var(--zeno-border) var(--timer-p,0%));
+}
+body.zeno-ember #view-home .home-focus-ring-core {
+  position:relative;width:100%;height:100%;border-radius:0!important;
+  background:transparent!important;border:0!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+body.zeno-ember #view-home .home-focus-ring-core strong {font-size:23px;color:var(--zeno-text)!important}
+body.zeno-ember #view-home .home-focus-ring-core span {font-size:8px;letter-spacing:.11em;color:var(--zeno-secondary)!important}
+
+/* Calendar, chart, notes and secondary detail surfaces. */
+body.zeno-ember #app .cal-day {background:var(--zeno-task)!important;color:var(--zeno-text)!important;border-color:transparent!important}
+body.zeno-ember #app .cal-day.outside {color:var(--zeno-muted)!important;opacity:.72}
+body.zeno-ember #app .cal-day.today {border-color:var(--zeno-accent)!important}
+body.zeno-ember #app .cal-day.selected {background:var(--zeno-accent)!important;color:var(--zeno-on-accent)!important}
+body.zeno-ember #app .cal-day .dots i {background:var(--zeno-muted)!important}
+body.zeno-ember #app .cal-day.selected .dots i {background:var(--zeno-on-accent)!important}
+body.zeno-ember #app .chart-gridline {stroke:var(--zeno-border)!important}
+body.zeno-ember #app .chart-axis {fill:var(--zeno-secondary)!important}
+body.zeno-ember #app .chart-line {stroke:var(--zeno-accent)!important}
+body.zeno-ember #app .chart-bar {fill:var(--zeno-accent)!important}
+body.zeno-ember #app .chart-point {fill:var(--zeno-accent)!important;stroke:var(--zeno-surface)!important}
+body.zeno-ember #app .pie-ring {border:1px solid var(--zeno-border)}
+body.zeno-ember #app .pie-ring::after {background:var(--zeno-surface)!important;border-color:var(--zeno-border)!important}
+body.zeno-ember #app .pie-center strong,
+body.zeno-ember #app .pie-center span {color:var(--zeno-text)!important}
+body.zeno-ember #app .note-list-item.active {background:var(--zeno-task)!important;color:var(--zeno-text)!important;border-color:var(--zeno-accent)!important}
+body.zeno-ember #app .review-hero p,
+body.zeno-ember #app .journey-hero p,
+body.zeno-ember #app .journey-destination-copy p,
+body.zeno-ember #app .journey-milestone-card p {color:var(--zeno-secondary)!important}
+body.zeno-ember #app .journey-hero-stats span,
+body.zeno-ember #app .journey-milestone-top {color:var(--zeno-muted)!important}
+body.zeno-ember #app .journey-milestone-marker {background:var(--zeno-task)!important;color:var(--zeno-text)!important;border-color:var(--zeno-border)!important}
+body.zeno-ember #app .journey-milestone.completed .journey-milestone-marker {background:var(--zeno-accent)!important;color:var(--zeno-on-accent)!important;border-color:var(--zeno-accent)!important}
+body.zeno-ember #app .journey-road::before {background:var(--zeno-border)!important}
+body.zeno-ember #app .toast {background:var(--zeno-surface)!important;color:var(--zeno-text)!important;border-color:var(--zeno-border)!important}
+
+/* Theme switch and more noticeable, consistent motion. */
+body.zeno-ember #themeToggle {white-space:nowrap;min-width:112px}
+body.zeno-ember .view.active {animation:zenoPageEnter .34s cubic-bezier(.2,.78,.2,1) both!important}
+@keyframes zenoPageEnter {
+  from {opacity:0;transform:translate3d(0,14px,0);filter:blur(2px)}
+  to {opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+body.zeno-ember #app .card,
+body.zeno-ember #app .project-card,
+body.zeno-ember #app .goal-card,
+body.zeno-ember #app .task-row,
+body.zeno-ember #app .quick-action,
+body.zeno-ember #app .nav-btn,
+body.zeno-ember #app .btn,
+body.zeno-ember #app .icon-btn,
+body.zeno-ember #app .ghost-btn,
+body.zeno-ember #app .ember-select-trigger,
+body.zeno-ember #app .ember-select-option {
+  transition:background-color .22s ease,border-color .22s ease,color .22s ease,
+    box-shadow .22s ease,transform .22s cubic-bezier(.2,.78,.2,1);
+}
+body.zeno-ember #app .project-card {animation:zenoCardEnter .32s ease both}
+body.zeno-ember #app .project-card:nth-child(2) {animation-delay:.035s}
+body.zeno-ember #app .project-card:nth-child(3) {animation-delay:.07s}
+body.zeno-ember #app .project-card:nth-child(4) {animation-delay:.105s}
+@keyframes zenoCardEnter {
+  from {opacity:0;transform:translateY(9px) scale(.992)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+body.zeno-ember #app .modal.show .modal-card {animation:zenoModalEnter .24s cubic-bezier(.2,.78,.2,1) both}
+@keyframes zenoModalEnter {
+  from {opacity:0;transform:translateY(12px) scale(.985)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce) {
+  body.zeno-ember *,
+  body.zeno-ember *::before,
+  body.zeno-ember *::after {
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important;
+  }
+}

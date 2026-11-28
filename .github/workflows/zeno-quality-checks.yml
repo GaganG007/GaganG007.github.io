@@ -1,0 +1,27 @@
+name: ZENO Quality Checks
+
+on:
+  push:
+    branches: ["main", "zeno-1.1.3-redesign"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          node --check zeno-pages-site/app/js/app.js
+          node --check zeno-pages-site/app/js/install-gate.js
+          node --check zeno-pages-site/app/js/app-experience.js
+          node --check zeno-pages-site/assets/js/site.js
+      - name: Validate app shell, manifest and precache
+        run: node scripts/qa-check.mjs
+      - name: Check patch whitespace
+        run: git diff --check

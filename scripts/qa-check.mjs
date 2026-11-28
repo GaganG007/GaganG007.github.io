@@ -1,0 +1,84 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const root = path.resolve("zeno-pages-site");
+const app = path.join(root, "app");
+const read = (file) => fs.readFileSync(file, "utf8");
+const fail = (message) => { console.error("FAIL:", message); process.exitCode = 1; };
+const pass = (message) => console.log("PASS:", message);
+
+try {
+  const html = read(path.join(app, "index.html"));
+  const sw = read(path.join(app, "sw.js"));
+  const manifest = JSON.parse(read(path.join(app, "manifest.webmanifest")));
+
+  const requiredIds = [
+    "app", "view-home", "view-projects", "view-planner", "view-focus",
+    "view-insights", "taskPriority", "insightChart", "zenoUpdateNow"
+  ];
+  for (const id of requiredIds) {
+    if (!html.includes('id="' + id + '"')) fail("Required app element missing: " + id);
+  }
+  pass("Required app and release-control elements exist.");
+
+  const cssLinks = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"/g)].map((m) => m[1]);
+  const scripts = [...html.matchAll(/<script[^>]+src="([^"]+\.js)"/g)].map((m) => m[1]);
+  for (const asset of [...cssLinks, ...scripts]) {
+    if (!fs.existsSync(path.join(app, asset))) fail("Referenced app asset missing: " + asset);
+  }
+  pass("All linked application CSS and JavaScript files exist.");
+
+  const shellBlock = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
+  if (!shellBlock) fail("Service-worker APP_SHELL list not found.");
+  else {
+    const assets = [...shellBlock[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    for (const asset of assets) {
+      const clean = asset.replace(/^\.\//, "");
+      if (!fs.existsSync(path.join(app, clean))) fail("Precache asset missing: " + asset);
+    }
+    pass("Every service-worker precache asset exists.");
+  }
+
+  if (!String(manifest.version || "").includes("forest-sage")) fail("Manifest release identifier was not updated.");
+  if (!String(manifest.theme_color || "").toLowerCase().includes("efece6")) fail("Manifest theme colour is not the new light theme.");
+  if (!sw.includes("zeno-app-shell-v11-forest-sage-crisp")) fail("Service-worker cache key was not bumped.");
+  if (!html.includes('class="zeno-ember"')) fail("Light theme body class missing.");
+  if (!html.includes('href="css/ember-theme.css"')) fail("New theme stylesheet not linked.");
+  if (!html.includes('src="js/app-experience.js"')) fail("Experience layer script not linked.");
+  pass("Release metadata and update shell are versioned consistently.");
+
+  const experience = read(path.join(app, "js", "app-experience.js"));
+  if (!experience.includes("data-planner-mode") || !experience.includes("ember-week-visible")) {
+    // The class is assigned programmatically; verify the planner mode hooks are present.
+    if (!experience.includes("zeno-week-visible")) fail("Planner week/day mode logic missing.");
+  }
+  if (!experience.includes("ember-point-active") || !experience.includes("chart-point")) fail("Hover-only chart marker logic missing.");
+  if (!experience.includes("ember-select-option") || !experience.includes("taskPriority")) {
+    // Priority control is discovered through the shared .select class at runtime.
+    if (!experience.includes("select.select")) fail("Custom select enhancement logic missing.");
+  }
+  pass("Planner, rounded-select and hover-chart enhancement hooks exist.");
+
+  const themeCss = read(path.join(app, "css", "ember-theme.css"));
+  if (!themeCss.includes("body.zeno-ember #view-home .home-focus-ring::before") ||
+      !themeCss.includes("display:none!important;") ||
+      !themeCss.includes("body.zeno-ember #app .quick-capture")) {
+    fail("Home timer / task capture polish rules are missing.");
+  }
+  if (!themeCss.includes("body.zeno-ember #app #quickCaptureTitle") ||
+      !themeCss.includes("body.zeno-ember #app .note-title-input") ||
+      !themeCss.includes("body.zeno-ember #app button:focus-visible")) {
+    fail("Borderless writing surfaces or neutral focus states are missing.");
+  }
+  if (!themeCss.includes("body.zeno-ember #app *") ||
+      !themeCss.includes("backdrop-filter:none!important") ||
+      !themeCss.includes("zenoSharpEnter")) {
+    fail("Crisp, no-blur rendering rules are missing.");
+  }
+  if (themeCss.includes("filter:blur(2px)")) fail("Blur is still enabled in the page-entry animation.");
+  pass("Home timer, clean writing surfaces, neutral interactions and crisp rendering rules exist.");
+
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+}

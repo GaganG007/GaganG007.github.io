@@ -136,6 +136,7 @@
     optionObserver.observe(select, { childList: true, subtree: true, attributes: true });
     wrapper._zenoClose = close;
     wrapper._zenoUpdate = update;
+    wrapper._zenoSource = select;
     update();
   }
   function closeAll(except) {
@@ -144,9 +145,16 @@
     });
   }
   function scanSelects(root) {
-    (root || document).querySelectorAll('select.select').forEach(enhanceSelect);
-    document.querySelectorAll('.ember-select').forEach(function (wrapper) {
-      if (wrapper._zenoUpdate) wrapper._zenoUpdate();
+    var scope = root || document;
+    scope.querySelectorAll('select.select').forEach(enhanceSelect);
+
+    // Do not rebuild every menu during a general DOM scan. Rebuilding a menu
+    // changes child nodes inside #app, which wakes this observer again and can
+    // create an endless MutationObserver loop. Option/value changes are already
+    // handled by each source select's own observers and change listener.
+    scope.querySelectorAll('.ember-select').forEach(function (wrapper) {
+      var source = wrapper._zenoSource;
+      if (source) wrapper.hidden = !!source.closest('.hidden');
     });
   }
   document.addEventListener('click', function (event) {

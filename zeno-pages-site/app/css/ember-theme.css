@@ -1,0 +1,510 @@
+
+/* ZENO 1.1.3 — Ember / Light design system
+   Layered over the existing app so data and core behaviour remain unchanged. */
+:root{
+  color-scheme:light;
+  --zeno-bg:#F5F6F3;
+  --zeno-surface:#FFFFFF;
+  --zeno-surface-soft:#FAFAF8;
+  --zeno-ink:#171817;
+  --zeno-muted:#777B76;
+  --zeno-line:#E7E9E4;
+  --zeno-line-strong:#D9DDD6;
+  --zeno-orange:#F47721;
+  --zeno-orange-soft:#FFF0E5;
+  --zeno-orange-line:#F8D1B7;
+  --zeno-shadow:0 10px 34px rgba(24,28,22,.055);
+  --zeno-shadow-float:0 20px 60px rgba(24,28,22,.13);
+  --zeno-radius:17px;
+  --zeno-ease:cubic-bezier(.22,.75,.2,1);
+}
+html{background:var(--zeno-bg);scroll-behavior:smooth;color-scheme:light}
+body.zeno-ember{
+  background:var(--zeno-bg)!important;
+  color:var(--zeno-ink)!important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:-.018em;
+  min-height:100vh;
+}
+body.zeno-ember::selection{background:#FFD7BD;color:#171817}
+body.zeno-ember button,
+body.zeno-ember input,
+body.zeno-ember select,
+body.zeno-ember textarea{font-family:inherit}
+body.zeno-ember button:focus-visible,
+body.zeno-ember input:focus-visible,
+body.zeno-ember select:focus-visible,
+body.zeno-ember textarea:focus-visible,
+body.zeno-ember [tabindex]:focus-visible{outline:2px solid var(--zeno-orange)!important;outline-offset:3px!important}
+body.zeno-ember *{scrollbar-width:none}
+body.zeno-ember *::-webkit-scrollbar{width:0;height:0;display:none}
+
+/* Artwork stays in selected spaces only. */
+body.zeno-ember .wallpaper-layer{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transition:opacity .32s var(--zeno-ease),visibility .32s;
+}
+body.zeno-ember[data-view="home"] .wallpaper-layer,
+body.zeno-ember[data-view="focus"] .wallpaper-layer{
+  opacity:.32!important;visibility:visible!important;
+}
+body.zeno-ember .wallpaper-layer::before{opacity:.14}
+body.zeno-ember .wallpaper-layer::after{
+  background:linear-gradient(180deg,rgba(12,13,12,.12),rgba(12,13,12,.38));
+}
+body.zeno-ember .app{background:transparent!important;color:var(--zeno-ink);min-height:100vh;isolation:isolate}
+body.zeno-ember .main{background:transparent!important;color:var(--zeno-ink);min-width:0;padding-left:clamp(18px,3vw,46px);padding-right:clamp(18px,3vw,46px);padding-bottom:54px}
+
+/* Persistent navigation shell. */
+body.zeno-ember .sidebar{
+  position:sticky;top:0;height:100vh;z-index:40;
+  background:rgba(255,255,255,.96)!important;
+  border-right:1px solid var(--zeno-line)!important;
+  box-shadow:8px 0 34px rgba(27,31,25,.035);
+  backdrop-filter:blur(22px) saturate(1.1)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.1)!important;
+  padding:20px 13px 15px;overflow:hidden;
+}
+body.zeno-ember .sidebar::before{display:none!important}
+body.zeno-ember .brand{padding:3px 9px 22px;gap:11px}
+body.zeno-ember .brand-mark{
+  width:43px;height:43px;border-radius:13px;padding:5px;
+  background:#171817!important;border:1px solid #171817!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.12)!important;color:#fff;
+}
+body.zeno-ember .brand-mark img{width:100%;height:100%;object-fit:contain}
+body.zeno-ember .brand-name{font:800 17px/1 Inter,ui-sans-serif,system-ui,sans-serif;color:#171817;letter-spacing:.2em}
+body.zeno-ember .brand-sub{font:7px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#90948D;letter-spacing:.13em}
+body.zeno-ember .collapse-btn{
+  color:#777B76;border-color:transparent;background:transparent;border-radius:10px;
+  transition:background .18s,color .18s,transform .18s;
+}
+body.zeno-ember .collapse-btn:hover{background:#F1F2EF;color:#171817;transform:translateY(-1px)}
+body.zeno-ember .nav{gap:4px;overflow-y:auto;overscroll-behavior:contain;padding:1px 0 8px}
+body.zeno-ember .nav-label{color:#A0A49D;font:700 8px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;margin:10px 0 7px;padding:0 12px}
+body.zeno-ember .nav-divider{height:1px;background:#ECEDE9;margin:9px 8px 6px}
+body.zeno-ember .nav-btn{
+  min-height:42px;padding:9px 11px;gap:11px;border-radius:11px;
+  border:1px solid transparent;background:transparent;color:#656A63;
+  font-size:11px;font-weight:570;letter-spacing:-.005em;
+  transition:background .18s var(--zeno-ease),border-color .18s var(--zeno-ease),color .18s var(--zeno-ease),transform .18s var(--zeno-ease);
+}
+body.zeno-ember .nav-btn:hover{background:#F7F7F4;border-color:#ECEDE9;color:#20231F;transform:translateX(2px)}
+body.zeno-ember .nav-btn.active{
+  background:var(--zeno-orange-soft);border-color:var(--zeno-orange-line);
+  color:#A9470E;box-shadow:none;font-weight:680;
+}
+body.zeno-ember .nav-btn::after{
+  left:0;top:9px;bottom:9px;width:3px;border-radius:6px;
+  background:var(--zeno-orange);opacity:0;transform:scaleY(.45);
+}
+body.zeno-ember .nav-btn.active::after{opacity:1;transform:scaleY(1)}
+body.zeno-ember .nav-ico{color:inherit}
+body.zeno-ember .nav-ico svg{stroke:currentColor}
+body.zeno-ember .nav-count{background:#F5F5F2;border:1px solid #E6E8E2;color:#686D66;border-radius:999px}
+body.zeno-ember .collapsed .sidebar{padding-left:10px;padding-right:10px}
+body.zeno-ember .collapsed .nav-btn{justify-content:center;padding:9px 8px}
+body.zeno-ember .collapsed .nav-btn.active{background:var(--zeno-orange-soft)}
+body.zeno-ember .side-status{background:#FAFAF8;border:1px solid var(--zeno-line);color:#6C706A;backdrop-filter:none}
+body.zeno-ember .side-version{color:#A1A49E}
+
+/* Top bar, page headings and navigation feedback. */
+body.zeno-ember .topbar{
+  height:68px;margin-bottom:25px;border-bottom:1px solid rgba(220,223,216,.9);
+  background:rgba(255,255,255,.74)!important;backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+body.zeno-ember .crumb{color:#858A82;font:600 9px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.13em}
+body.zeno-ember .crumb strong{color:#242722}
+body.zeno-ember .top-date{color:#777B75}
+body.zeno-ember .top-actions{gap:7px}
+body.zeno-ember .command-launch{background:#fff;border:1px solid var(--zeno-line);color:#565B54;border-radius:999px}
+body.zeno-ember .app-site-link{color:#777B76}
+body.zeno-ember .page-head{margin-bottom:22px;gap:18px}
+body.zeno-ember .eyebrow{color:#B65A20;font:700 8px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.19em}
+body.zeno-ember .page-title{color:#171817;font:760 clamp(34px,4vw,52px)/1.02 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.065em}
+body.zeno-ember .page-sub{color:#777C74;font-size:11px;line-height:1.72;max-width:700px}
+body.zeno-ember .panel-title{color:#20231F;font:680 16px/1.25 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.035em}
+body.zeno-ember .panel-hint,
+body.zeno-ember .small-text{color:#858A82;line-height:1.6}
+body.zeno-ember .view{filter:none!important;will-change:opacity,transform}
+body.zeno-ember .view.active{animation:zenoAreaEnter .2s var(--zeno-ease) both}
+@keyframes zenoAreaEnter{
+  from{opacity:0;transform:translate3d(0,8px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+
+/* Cards and shared surfaces. */
+body.zeno-ember .card,
+body.zeno-ember .panel,
+body.zeno-ember .goal-card,
+body.zeno-ember .project-card,
+body.zeno-ember .metric-box,
+body.zeno-ember .quick-action,
+body.zeno-ember .calendar-panel,
+body.zeno-ember .timer-card,
+body.zeno-ember .settings-card,
+body.zeno-ember .notes-library,
+body.zeno-ember .note-editor-shell{
+  color:var(--zeno-ink)!important;
+  background:#FFFFFF!important;
+  border:1px solid var(--zeno-line)!important;
+  border-radius:var(--zeno-radius)!important;
+  box-shadow:var(--zeno-shadow)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.zeno-ember .card::after,
+body.zeno-ember .project-card::after,
+body.zeno-ember .goal-card::after{display:none!important}
+body.zeno-ember .panel{padding:clamp(16px,2vw,23px)}
+body.zeno-ember .panel-head{gap:13px}
+body.zeno-ember .tag{
+  color:#62675F;background:#F5F6F2;border:1px solid #E5E8E1;
+  border-radius:999px;padding:5px 9px;font:700 8px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;
+}
+body.zeno-ember .pill{color:#696E66;border:1px solid #E4E7E0;background:#F8F9F6;border-radius:999px}
+body.zeno-ember .progress-row{color:#73786F}
+body.zeno-ember .progress-row strong{color:#252923}
+body.zeno-ember .progress-track{height:6px;background:#ECEEE9;border-radius:999px;overflow:hidden}
+body.zeno-ember .progress-fill{background:linear-gradient(90deg,#F7A16D,#F47721)!important;box-shadow:none!important;border-radius:999px;transition:width .48s var(--zeno-ease)}
+body.zeno-ember .metric-box{background:#FBFBF9!important;border-color:#EAEBE7!important}
+body.zeno-ember .metric-box strong{color:#171817}
+body.zeno-ember .metric-box span{color:#858A82}
+
+/* Buttons, chips and form elements. */
+body.zeno-ember .btn,
+body.zeno-ember .icon-btn,
+body.zeno-ember .ghost-btn,
+body.zeno-ember .danger-btn,
+body.zeno-ember .quick-action,
+body.zeno-ember .preset,
+body.zeno-ember .chart-mode{
+  border-radius:11px;transition:transform .17s var(--zeno-ease),background .17s var(--zeno-ease),color .17s var(--zeno-ease),border-color .17s var(--zeno-ease),box-shadow .17s var(--zeno-ease);
+}
+body.zeno-ember .btn{
+  background:#FFFFFF;color:#343932;border:1px solid #E1E4DD;
+  box-shadow:0 1px 2px rgba(20,24,18,.025);font-size:10px;font-weight:650;padding:10px 14px;
+}
+body.zeno-ember .btn:hover,
+body.zeno-ember .ghost-btn:hover,
+body.zeno-ember .icon-btn:hover{transform:translateY(-1px);background:#F8F8F5;border-color:#D6DAD2;color:#171817;box-shadow:0 5px 14px rgba(20,24,18,.07)}
+body.zeno-ember .btn:active,
+body.zeno-ember .ghost-btn:active,
+body.zeno-ember .icon-btn:active{transform:translateY(0) scale(.985)}
+body.zeno-ember .btn.primary{
+  color:#171817!important;background:var(--zeno-orange)!important;border:1px solid var(--zeno-orange)!important;
+  box-shadow:0 5px 14px rgba(244,119,33,.17)!important;font-weight:750;
+}
+body.zeno-ember .btn.primary:hover{background:#FF8B43!important;border-color:#FF8B43!important;box-shadow:0 7px 18px rgba(244,119,33,.22)!important}
+body.zeno-ember .btn.danger,
+body.zeno-ember .danger-btn{background:#FFF6F3;color:#B63B29;border:1px solid #F2D7CF}
+body.zeno-ember .ghost-btn{background:transparent;color:#62675F;border:1px solid transparent}
+body.zeno-ember .icon-btn{background:#FFFFFF;color:#62675F;border:1px solid #E5E7E2}
+body.zeno-ember .tool-btn{color:#747970;border-radius:8px;transition:background .15s,color .15s,transform .15s}
+body.zeno-ember .tool-btn:hover{background:#FFF0E5;color:#A9470E;transform:translateY(-1px)}
+body.zeno-ember .field,
+body.zeno-ember .select,
+body.zeno-ember .textarea{
+  color:#20241F!important;background:#FFFFFF!important;border:1px solid #E1E5DE!important;
+  border-radius:11px!important;box-shadow:none!important;min-height:40px;
+}
+body.zeno-ember .field::placeholder,
+body.zeno-ember .textarea::placeholder{color:#A0A49D}
+body.zeno-ember .field:focus,
+body.zeno-ember .select:focus,
+body.zeno-ember .textarea:focus{border-color:#F2A16C!important;box-shadow:0 0 0 3px rgba(244,119,33,.11)!important}
+body.zeno-ember .select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#777 50%),linear-gradient(135deg,#777 50%,transparent 50%);background-position:calc(100% - 16px) 17px,calc(100% - 11px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:31px}
+body.zeno-ember .select option{background:#fff;color:#171817}
+body.zeno-ember .field-label{color:#62685F;font-size:9px;font-weight:650;letter-spacing:.025em}
+body.zeno-ember .form-help{color:#898E85;line-height:1.6}
+body.zeno-ember .form-field{min-width:0}
+body.zeno-ember .weekday-picker label span{border:1px solid #E2E5DE;background:#fff;color:#62685F;border-radius:10px;transition:all .16s}
+body.zeno-ember .weekday-picker input:checked+span{background:var(--zeno-orange-soft);border-color:var(--zeno-orange-line);color:#A9470E}
+
+/* Home: samurai artwork is deliberately concentrated in the hero. */
+body.zeno-ember #view-home .hero{
+  position:relative;isolation:isolate;overflow:hidden;min-height:320px;
+  border:1px solid rgba(255,255,255,.16)!important;border-radius:23px!important;
+  background:linear-gradient(110deg,rgba(12,13,12,.96),rgba(16,17,15,.72) 56%,rgba(16,17,15,.16))!important;
+  box-shadow:0 22px 56px rgba(20,22,18,.16)!important;
+}
+body.zeno-ember #view-home .hero::after{background:linear-gradient(90deg,rgba(9,10,9,.9),rgba(9,10,9,.48) 55%,rgba(9,10,9,.12)),linear-gradient(0deg,rgba(9,10,9,.55),transparent 65%)}
+body.zeno-ember #view-home .hero h1{color:#FFFFFF;font-weight:790;letter-spacing:-.065em}
+body.zeno-ember #view-home .hero p{color:rgba(255,255,255,.75)}
+body.zeno-ember #view-home .hero-kanji{color:#F6B184}
+body.zeno-ember #view-home .hero-stats{background:rgba(12,13,12,.55);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px)}
+body.zeno-ember #view-home .hero-stat strong,
+body.zeno-ember #view-home .hero-stat small{color:#fff}
+body.zeno-ember #view-home .streak-flame{filter:none!important}
+body.zeno-ember #view-home .home-grid-v10,
+body.zeno-ember #view-home .home-grid{gap:14px}
+body.zeno-ember #view-home .home-focus-panel .home-focus-ring-core{background:#171817}
+body.zeno-ember #view-home .home-focus-ring{filter:drop-shadow(0 5px 20px rgba(244,119,33,.1))}
+body.zeno-ember #view-home .home-insights-foot{color:#7D827A}
+body.zeno-ember #view-home .home-note-preview,
+body.zeno-ember #view-home .home-activity-preview{color:#51564F}
+
+/* Projects and goals. */
+body.zeno-ember .project-grid{gap:13px}
+body.zeno-ember .project-card{
+  position:relative;overflow:hidden;padding:19px;
+  background:linear-gradient(115deg,#FFFFFF 0%,#FFFFFF 68%,#F9F5F1 100%)!important;
+  transition:transform .2s var(--zeno-ease),border-color .2s,box-shadow .2s;
+  cursor:pointer;
+}
+body.zeno-ember .project-card:hover{transform:translateY(-2px);border-color:#EFC5A9!important;box-shadow:0 14px 32px rgba(26,29,23,.09)!important}
+body.zeno-ember .project-card.selected{border-color:#F2A16C!important;box-shadow:0 0 0 2px rgba(244,119,33,.1),var(--zeno-shadow)!important}
+body.zeno-ember .project-name,
+body.zeno-ember .goal-card h3{color:#20241F;font-weight:700}
+body.zeno-ember .project-desc,
+body.zeno-ember .goal-card p{color:#81867E}
+body.zeno-ember .project-meta{color:#92968F}
+body.zeno-ember .project-detail{margin-top:16px}
+body.zeno-ember .detail-header{gap:18px}
+body.zeno-ember .goal-list{gap:12px}
+body.zeno-ember .goal-card{background:#FFFFFF!important;padding:17px}
+body.zeno-ember .goal-task-row{border-color:#EFF0EC;color:#252923}
+body.zeno-ember .goal-task-row .task-name{color:#252923}
+body.zeno-ember .goal-task-row .task-meta{color:#888D85}
+body.zeno-ember .goal-tasks-head{border-color:#ECEEE9}
+body.zeno-ember .goal-tasks-head b{color:#383D36}
+
+/* Task rows and daily planning. */
+body.zeno-ember .task-list{gap:7px}
+body.zeno-ember .task-row{
+  color:#272B25;background:#FBFBF9;border:1px solid #ECEEE9;border-radius:12px;
+  transition:transform .16s var(--zeno-ease),background .16s,border-color .16s,box-shadow .16s;
+}
+body.zeno-ember .task-row:hover{background:#FFFFFF;border-color:#E5C7B2;box-shadow:0 4px 12px rgba(30,32,27,.045);transform:translateY(-1px)}
+body.zeno-ember .task-name{color:#20241F}
+body.zeno-ember .task-meta{color:#92968F}
+body.zeno-ember .task-check{border-color:#D8DDD4;background:#fff;color:#fff}
+body.zeno-ember .task-check.checked{background:var(--zeno-orange);border-color:var(--zeno-orange);color:#171817}
+body.zeno-ember .task-row.done .task-name{color:#9A9F97}
+body.zeno-ember .task-type-pill{color:#777D74;border:1px solid #E5E8E1;background:#F7F8F5;border-radius:999px}
+body.zeno-ember .task-order{color:#91968E}
+body.zeno-ember .task-order:hover{background:#FFF0E5;border-color:#F8D1B7;color:#A9470E}
+body.zeno-ember .drag-grip{color:#A0A49D}
+body.zeno-ember .task-group-title{color:#777D74}
+body.zeno-ember .task-group-title b{color:#343A32}
+
+/* Planner calendar. */
+body.zeno-ember .planner-filters{display:flex;align-items:center;gap:9px;background:#FFFFFF!important}
+body.zeno-ember .planner-filters .field{flex:1 1 220px;min-width:140px}
+body.zeno-ember .planner-filters .select{flex:0 1 180px;min-width:135px}
+body.zeno-ember .calendar-layout{gap:14px}
+body.zeno-ember .calendar-panel{padding:clamp(14px,1.8vw,20px)}
+body.zeno-ember .month-label{color:#242922;font-weight:700}
+body.zeno-ember .weekday{color:#92978F;font:700 8px ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.1em}
+body.zeno-ember .cal-day{color:#4F554D;background:#FBFBF9;border:1px solid transparent;border-radius:9px;transition:background .15s,border-color .15s,color .15s,transform .15s}
+body.zeno-ember .cal-day:hover{background:#FFF3EA;border-color:#F6D8C4;color:#A9470E;transform:translateY(-1px)}
+body.zeno-ember .cal-day.outside{color:#C0C4BC;background:#FCFCFA}
+body.zeno-ember .cal-day.today{border-color:#F3B68E;color:#AD4C13;font-weight:750}
+body.zeno-ember .cal-day.selected{background:var(--zeno-orange)!important;border-color:var(--zeno-orange)!important;color:#171817!important;box-shadow:0 4px 12px rgba(244,119,33,.18)}
+body.zeno-ember .cal-day .dots i{background:#C4C9C0}
+body.zeno-ember .cal-day .dots i.done{background:#F47721}
+body.zeno-ember .legend{color:#858A82}
+body.zeno-ember .date-title{color:#20241F}
+body.zeno-ember .calendar-panel .panel-hint{color:#8A8F87}
+
+/* New planner view controls and date navigation. */
+body.zeno-ember .ember-planner-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 0 13px;padding:9px 11px;background:#FFFFFF;border:1px solid var(--zeno-line);
+  border-radius:13px;box-shadow:0 3px 12px rgba(25,28,22,.025);
+}
+body.zeno-ember .ember-planner-switch,
+body.zeno-ember .ember-planner-date-controls{display:flex;align-items:center;gap:5px}
+body.zeno-ember .ember-view-btn,
+body.zeno-ember .ember-date-btn{
+  min-height:32px;padding:7px 11px;border:1px solid transparent;border-radius:9px;
+  background:transparent;color:#747A71;font-size:9px;font-weight:680;cursor:pointer;
+  transition:background .16s,color .16s,border-color .16s,transform .16s;
+}
+body.zeno-ember .ember-view-btn:hover,
+body.zeno-ember .ember-date-btn:hover{background:#F7F7F4;color:#222720}
+body.zeno-ember .ember-view-btn.active{background:#FFF0E5;border-color:#F8D1B7;color:#A9470E}
+body.zeno-ember .ember-date-btn{background:#fff;border-color:#E7E9E4;color:#4F554D}
+body.zeno-ember .ember-date-btn.today{background:#171817;color:#fff;border-color:#171817}
+body.zeno-ember .calendar-layout.zeno-day-view{grid-template-columns:minmax(0,1fr)}
+body.zeno-ember .calendar-layout.zeno-day-view .calendar-panel{display:none}
+body.zeno-ember .calendar-layout.zeno-week-view #calendarGrid .cal-day{display:none}
+body.zeno-ember .calendar-layout.zeno-week-view #calendarGrid .cal-day.zeno-week-visible{display:flex}
+
+/* Focus: clear controls with a selected dark focus surface. */
+body.zeno-ember #view-focus .timer-card{
+  background:linear-gradient(145deg,#181A17,#242620)!important;color:#fff!important;
+  border-color:#30352D!important;box-shadow:0 16px 44px rgba(20,24,17,.15)!important;
+}
+body.zeno-ember #view-focus .timer-card .panel-title,
+body.zeno-ember #view-focus .timer-card .timer-time,
+body.zeno-ember #view-focus .timer-card .timer-mode,
+body.zeno-ember #view-focus .timer-card .timer-elapsed{color:#FFFFFF}
+body.zeno-ember #view-focus .timer-inner{background:#171916!important;border:1px solid rgba(255,255,255,.08)}
+body.zeno-ember #view-focus .timer-ring{box-shadow:0 0 45px rgba(244,119,33,.12),inset 0 0 24px rgba(255,255,255,.025)}
+body.zeno-ember #view-focus .timer-presets .preset{background:#272B25;border:1px solid #3E443A;color:#DDE0D9}
+body.zeno-ember #view-focus .timer-presets .preset.active{background:var(--zeno-orange);border-color:var(--zeno-orange);color:#171817}
+body.zeno-ember #view-focus .custom-focus{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13)}
+body.zeno-ember #view-focus .custom-focus .field-label,
+body.zeno-ember #view-focus .custom-focus .form-help{color:#C1C6BC}
+body.zeno-ember #view-focus .focus-history-card{margin-top:14px}
+
+/* Insights chart and data presentation. */
+body.zeno-ember .chart-controls{gap:4px;padding:3px;background:#F4F5F1;border:1px solid #E8EAE5;border-radius:11px}
+body.zeno-ember .chart-mode{background:transparent;border:1px solid transparent;color:#747A71;padding:7px 10px;font-size:8px;font-weight:680}
+body.zeno-ember .chart-mode:hover{background:#fff;color:#242922}
+body.zeno-ember .chart-mode.active{background:#FFFFFF;color:#A9470E;border-color:#F1D1BC;box-shadow:0 1px 3px rgba(20,24,18,.06)}
+body.zeno-ember .chart-shell{position:relative;height:270px;min-height:220px;overflow:visible}
+body.zeno-ember .chart-shell svg{width:100%;height:100%;overflow:visible;touch-action:pan-y}
+body.zeno-ember .chart-gridline{stroke:#E9ECE6!important;stroke-width:1}
+body.zeno-ember .chart-axis{fill:#858B82!important;font:10px Inter,ui-sans-serif,system-ui,sans-serif!important}
+body.zeno-ember .chart-line{stroke:var(--zeno-orange)!important;stroke-width:2.8!important;fill:none}
+body.zeno-ember .chart-line-smooth{stroke:var(--zeno-orange)!important;stroke-width:2.8!important}
+body.zeno-ember .chart-point{opacity:0!important;pointer-events:none!important;fill:var(--zeno-orange)!important;stroke:#FFFFFF!important;stroke-width:2.5!important;transition:opacity .12s, r .12s}
+body.zeno-ember .chart-point.ember-point-active{opacity:1!important}
+body.zeno-ember .ember-chart-guide{stroke:#F1A16B;stroke-width:1.2;stroke-dasharray:4 4;opacity:.8;pointer-events:none}
+body.zeno-ember .chart-bar-bg{fill:#F5F6F2!important}
+body.zeno-ember .chart-bar{fill:#F47721!important;transition:opacity .16s}
+body.zeno-ember .chart-bar:hover{opacity:.8}
+body.zeno-ember .pie-ring{background:conic-gradient(#F47721 var(--done-angle),#E9ECE6 var(--done-angle))!important}
+body.zeno-ember .pie-ring::after{background:#FFFFFF!important;border:1px solid #EFF0EC!important}
+body.zeno-ember .pie-center strong{color:#20241F}
+body.zeno-ember .pie-center span{color:#858A82}
+body.zeno-ember .legend-list{color:#666C63}
+body.zeno-ember .legend-dot{background:#F47721}
+body.zeno-ember .legend-dot.pending{background:#D9DDD5}
+body.zeno-ember .table-wrap{border:1px solid #ECEEE9;border-radius:12px}
+body.zeno-ember table{font-size:10px}
+body.zeno-ember th{color:#858B82;border-color:#ECEEE9;font-size:8px}
+body.zeno-ember td{color:#4C534A;border-color:#EFF0EC}
+body.zeno-ember tr:hover td{background:#FBFBF8}
+body.zeno-ember .zeno-chart-tooltip{
+  position:absolute;z-index:15;max-width:min(260px,70vw);padding:8px 10px;
+  border:1px solid #E5E8E0;border-radius:9px;background:#171A16;color:#fff;
+  box-shadow:0 8px 22px rgba(20,24,18,.18);font:650 10px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;
+  pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;
+  transition:opacity .1s ease;letter-spacing:0;
+}
+body.zeno-ember .zeno-chart-tooltip.visible{opacity:1}
+
+/* Notes, journey, activity and weekly review inherit the same surfaces. */
+body.zeno-ember .notes-workspace{gap:14px}
+body.zeno-ember .notes-library-head,
+body.zeno-ember .note-editor-top,
+body.zeno-ember .note-editor-footer{border-color:#ECEEE9}
+body.zeno-ember .notes-library-symbol{color:#E87932}
+body.zeno-ember .note-list-item{background:#FBFBF9;border:1px solid transparent;color:#393E37;border-radius:11px}
+body.zeno-ember .note-list-item:hover{background:#F6F7F3;border-color:#E6E9E1}
+body.zeno-ember .note-list-item.active{background:#FFF0E5;border-color:#F8D1B7;color:#A9470E}
+body.zeno-ember .note-filter{border-radius:999px;background:transparent;color:#747A71}
+body.zeno-ember .note-filter.active{background:#FFF0E5;color:#A9470E;border:1px solid #F8D1B7}
+body.zeno-ember .note-title-input,
+body.zeno-ember .note-body-input{color:#242922;background:transparent}
+body.zeno-ember .note-title-input::placeholder,
+body.zeno-ember .note-body-input::placeholder{color:#A4A89F}
+body.zeno-ember .journey-hero,
+body.zeno-ember .review-hero{background:linear-gradient(120deg,#191C17,#30352B)!important;color:#fff!important;border-color:#343A30!important}
+body.zeno-ember .journey-hero h2,
+body.zeno-ember .journey-hero p,
+body.zeno-ember .review-hero h2,
+body.zeno-ember .review-hero p{color:#fff}
+body.zeno-ember .weekly-rhythm,
+body.zeno-ember .weekly-carry-forward,
+body.zeno-ember .activity-list{color:#41473F}
+body.zeno-ember .activity-panel{background:#fff}
+
+/* Dialogs, confirmation, command palette and update prompt. */
+body.zeno-ember .modal{background:rgba(18,21,17,.38)!important;backdrop-filter:blur(8px)!important}
+body.zeno-ember .modal-card{
+  background:#FFFFFF!important;color:#20241F!important;
+  border:1px solid #E5E8E1!important;border-radius:19px!important;
+  box-shadow:var(--zeno-shadow-float)!important;padding:22px;
+}
+body.zeno-ember .modal-title{color:#20241F;font:720 23px/1.15 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.045em}
+body.zeno-ember .modal-sub{color:#858A82;font-size:10px;line-height:1.5}
+body.zeno-ember .confirm-copy{color:#62685F}
+body.zeno-ember .palette{border-radius:17px}
+body.zeno-ember .palette-results{gap:5px}
+body.zeno-ember .palette-result{background:#FBFBF9;border:1px solid #ECEEE9;color:#31372F;border-radius:10px}
+body.zeno-ember .palette-result:hover{background:#FFF0E5;border-color:#F8D1B7}
+body.zeno-ember .palette-result small{color:#858A82}
+body.zeno-ember .toast{background:#171A16;color:#fff;border:1px solid #343A31;border-radius:12px;box-shadow:0 12px 30px rgba(10,12,9,.2)}
+body.zeno-ember .banner{background:#FFF8F2;color:#77401E;border-color:#F5D3BC;border-radius:12px}
+body.zeno-ember .zeno-update-notice{background:#FFFFFF;color:#20241F;border:1px solid #E4E7E0;box-shadow:var(--zeno-shadow-float);border-radius:16px}
+body.zeno-ember .zeno-update-copy p{color:#777D74}
+body.zeno-ember .zeno-update-later{color:#747A71}
+
+/* Rounded custom select popovers. Native selects remain the form's source of truth. */
+body.zeno-ember .ember-select-source{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+body.zeno-ember .ember-select{position:relative;width:100%;min-width:0}
+body.zeno-ember .ember-select[hidden],
+body.zeno-ember .form-field.hidden .ember-select{display:none!important}
+body.zeno-ember .ember-select-trigger{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:41px;
+  padding:9px 12px;border:1px solid #E1E5DE;border-radius:12px;background:#FFFFFF;color:#262B24;
+  text-align:left;font-size:10px;font-weight:620;cursor:pointer;
+  transition:border-color .16s,box-shadow .16s,background .16s;
+}
+body.zeno-ember .ember-select-trigger:hover{border-color:#E8B18E;background:#FFFEFC}
+body.zeno-ember .ember-select-trigger[aria-expanded="true"]{border-color:#F2A16C;box-shadow:0 0 0 3px rgba(244,119,33,.1)}
+body.zeno-ember .ember-select-trigger:disabled{opacity:.52;cursor:not-allowed}
+body.zeno-ember .ember-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.zeno-ember .ember-select-chevron{width:9px;height:9px;flex:none;border-right:1.6px solid #858A82;border-bottom:1.6px solid #858A82;transform:rotate(45deg) translateY(-2px);transition:transform .16s}
+body.zeno-ember .ember-select.is-open .ember-select-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+body.zeno-ember .ember-select-menu{
+  position:absolute;z-index:150;top:calc(100% + 7px);left:0;right:0;max-height:250px;overflow:auto;
+  padding:6px;border:1px solid #E5E8E1;border-radius:15px;background:#FFFFFF;
+  box-shadow:0 16px 38px rgba(24,28,22,.14);
+  transform-origin:top center;animation:emberMenuIn .14s var(--zeno-ease) both;
+}
+body.zeno-ember .ember-select.opens-up .ember-select-menu{top:auto;bottom:calc(100% + 7px);transform-origin:bottom center}
+@keyframes emberMenuIn{from{opacity:0;transform:translateY(-4px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+body.zeno-ember .ember-select-option{
+  display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;
+  min-height:37px;padding:8px 10px;border:1px solid transparent;border-radius:10px;
+  background:transparent;color:#4E554C;text-align:left;font-size:10px;font-weight:600;cursor:pointer;
+  transition:background .13s,color .13s,border-color .13s;
+}
+body.zeno-ember .ember-select-option:hover{background:#F7F8F5;color:#222720}
+body.zeno-ember .ember-select-option[aria-selected="true"]{background:#FFF0E5;border-color:#F8D1B7;color:#A9470E}
+body.zeno-ember .ember-select-option:disabled{opacity:.4;cursor:not-allowed}
+body.zeno-ember .ember-select-check{font-size:12px;opacity:0;color:#C65B1B}
+body.zeno-ember .ember-select-option[aria-selected="true"] .ember-select-check{opacity:1}
+
+/* Release polish and small-screen behaviour. */
+body.zeno-ember .empty{background:#FBFBF9;border:1px dashed #E1E5DE;border-radius:13px;color:#81877E}
+body.zeno-ember .empty strong{color:#353B33}
+body.zeno-ember .focus-session-history,
+body.zeno-ember .review-list{color:#444A41}
+@media(max-width:1050px){
+  body.zeno-ember .app{grid-template-columns:220px minmax(0,1fr)}
+  body.zeno-ember .app.collapsed{grid-template-columns:72px minmax(0,1fr)}
+  body.zeno-ember .main{padding-left:22px;padding-right:22px}
+}
+@media(max-width:720px){
+  body.zeno-ember .sidebar{
+    background:rgba(255,255,255,.97)!important;border-top:1px solid var(--zeno-line)!important;
+    box-shadow:0 -7px 24px rgba(22,25,20,.07);backdrop-filter:blur(22px)!important;
+  }
+  body.zeno-ember .nav-btn.active{box-shadow:none}
+  body.zeno-ember .main{padding-left:13px;padding-right:13px;padding-bottom:100px}
+  body.zeno-ember .topbar{background:rgba(255,255,255,.88)!important}
+  body.zeno-ember .planner-filters{flex-wrap:wrap}
+  body.zeno-ember .planner-filters .ember-select{flex:1 1 140px}
+  body.zeno-ember .ember-planner-toolbar{align-items:stretch;flex-direction:column}
+  body.zeno-ember .ember-planner-switch{justify-content:space-between}
+  body.zeno-ember .ember-planner-date-controls{justify-content:space-between}
+  body.zeno-ember .chart-shell{height:235px}
+  body.zeno-ember .insights-toolbar{align-items:stretch}
+}
+@media(prefers-reduced-motion:reduce){
+  body.zeno-ember *,
+  body.zeno-ember *::before,
+  body.zeno-ember *::after{
+    scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}

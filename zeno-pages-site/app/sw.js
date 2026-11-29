@@ -1,9 +1,9 @@
 /* ZENO PWA service worker — bump CACHE_NAME for every published app release. */
-const CACHE_NAME = 'zeno-app-shell-v12-forest-sage-update-fix';
+const CACHE_NAME = 'zeno-app-shell-v13-task-date-integrity';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css', './css/zeno-v2.css', './css/prototype.css', './css/ember-theme.css',
-  './js/db.js', './js/install-gate.js', './js/app.js', './js/app-experience.js',
+  './js/db.js', './js/task-schedule.js', './js/install-gate.js', './js/app.js', './js/app-experience.js',
   './assets/icons/zeno-desktop-180-v1-1-3.png',
   './assets/icons/zeno-desktop-192-v1-1-3.png',
   './assets/icons/zeno-desktop-512-v1-1-3.png',

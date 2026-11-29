@@ -1034,3 +1034,39 @@ body.zeno-ember .view.active {
 }
 body.zeno-ember #app svg {shape-rendering:geometricPrecision}
 body.zeno-ember #app img {image-rendering:auto}
+
+
+/* ZENO 1.1.9 — dedicated weekly goal scheduler. */
+body.zeno-ember #app .goal-tasks-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+body.zeno-ember #app .goal-task-add-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+body.zeno-ember #app .weekly-task-add{
+  background:var(--zeno-accent)!important;color:var(--zeno-on-accent)!important;
+  border-color:var(--zeno-accent)!important;
+}
+body.zeno-ember #app .weekly-task-add:hover{filter:brightness(1.06)}
+body.zeno-ember #app .weekly-schedule-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;
+}
+body.zeno-ember #app .weekly-schedule-head .field-label{margin:0 0 4px;color:var(--zeno-text)!important;font-size:12px}
+body.zeno-ember #app .weekly-schedule-copy{font-size:11px;line-height:1.55;color:var(--zeno-secondary)}
+body.zeno-ember #app .weekly-schedule-tag{
+  display:inline-flex;align-items:center;padding:5px 8px;border-radius:999px;
+  background:var(--zeno-task);border:1px solid var(--zeno-border);
+  color:var(--zeno-secondary);font-size:8px;font-weight:700;letter-spacing:.09em;
+}
+body.zeno-ember #app .weekday-picker{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+body.zeno-ember #app .weekday-picker label span{
+  min-width:42px;justify-content:center;padding:9px 10px;
+  border:1px solid var(--zeno-border);background:var(--zeno-surface);
+  color:var(--zeno-secondary);border-radius:10px;font-size:11px;font-weight:650;
+}
+body.zeno-ember #app .weekday-picker input:checked+span{
+  background:var(--zeno-accent);border-color:var(--zeno-accent);color:var(--zeno-on-accent);
+}
+@media(max-width:560px){
+  body.zeno-ember #app .goal-task-add-actions{width:100%}
+  body.zeno-ember #app .goal-task-add-actions .btn{flex:1}
+  body.zeno-ember #app .weekly-schedule-tag{margin-left:auto}
+}

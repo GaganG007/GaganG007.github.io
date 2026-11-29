@@ -1320,3 +1320,157 @@ body.zeno-ember #app #insightChart svg {display:block;width:100%;height:auto;ove
   body.zeno-ember #app .task-row .task-check::after {transition:none!important}
   body.zeno-ember #view-home .streak-flame svg {animation:none!important}
 }
+
+
+/* ZENO 1.4.0 — opaque task cards, restored circular checks and final form polish. */
+
+/* Solid cards: Light mode. */
+body.zeno-ember:not([data-theme="dark"]) #dailyPriorityList .priority-item,
+body.zeno-ember:not([data-theme="dark"]) #homeUpcomingList .upcoming-item {
+  background:#FFFFFF!important;color:#1C241E!important;border:1px solid #D8D3C8!important;
+  box-shadow:0 4px 14px rgba(34,43,36,.045)!important;opacity:1!important;filter:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.zeno-ember:not([data-theme="dark"]) #dailyPriorityList .priority-item strong,
+body.zeno-ember:not([data-theme="dark"]) #homeUpcomingList .upcoming-item strong {color:#1C241E!important;opacity:1!important}
+body.zeno-ember:not([data-theme="dark"]) #dailyPriorityList .priority-item small,
+body.zeno-ember:not([data-theme="dark"]) #homeUpcomingList .upcoming-item small {color:#4A574E!important;opacity:1!important}
+body.zeno-ember:not([data-theme="dark"]) #dailyPriorityList .priority-rank,
+body.zeno-ember:not([data-theme="dark"]) #dailyPriorityList .priority-star,
+body.zeno-ember:not([data-theme="dark"]) #homeUpcomingList .upcoming-date {color:#344139!important;border-color:#D8D3C8!important}
+
+/* Solid cards: Dark mode. */
+body.zeno-ember[data-theme="dark"] #dailyPriorityList .priority-item,
+body.zeno-ember[data-theme="dark"] #homeUpcomingList .upcoming-item {
+  background:#232E28!important;color:#F2F5F3!important;border:1px solid #2C3A32!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.16)!important;opacity:1!important;filter:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.zeno-ember[data-theme="dark"] #dailyPriorityList .priority-item strong,
+body.zeno-ember[data-theme="dark"] #homeUpcomingList .upcoming-item strong {color:#F2F5F3!important;opacity:1!important}
+body.zeno-ember[data-theme="dark"] #dailyPriorityList .priority-item small,
+body.zeno-ember[data-theme="dark"] #homeUpcomingList .upcoming-item small {color:#B8C4BC!important;opacity:1!important}
+body.zeno-ember[data-theme="dark"] #dailyPriorityList .priority-rank,
+body.zeno-ember[data-theme="dark"] #dailyPriorityList .priority-star,
+body.zeno-ember[data-theme="dark"] #homeUpcomingList .upcoming-date {color:#E0EAE3!important;border-color:#526359!important}
+
+body.zeno-ember #dailyPriorityList .priority-item,
+body.zeno-ember #homeUpcomingList .upcoming-item {
+  min-width:0;text-align:left;
+  transition:background-color .16s ease,border-color .16s ease,transform .16s ease!important;
+}
+body.zeno-ember #dailyPriorityList .priority-main,
+body.zeno-ember #homeUpcomingList .upcoming-main {min-width:0;flex:1 1 auto}
+body.zeno-ember #dailyPriorityList .priority-item strong,
+body.zeno-ember #homeUpcomingList .upcoming-item strong {display:block;font-size:12px;font-weight:720;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.zeno-ember #dailyPriorityList .priority-item small,
+body.zeno-ember #homeUpcomingList .upcoming-item small {display:block;margin-top:4px;font-size:10px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+
+/* Real circular checkbox with SVG checkmark and existing occurrence state. */
+body.zeno-ember #app .task-row .task-check,
+body.zeno-ember #dailyPriorityList .task-check {
+  position:relative;display:grid!important;place-items:center!important;flex:0 0 22px;
+  width:22px;height:22px;min-width:22px;padding:0!important;border:1.6px solid var(--zeno-muted)!important;
+  border-radius:50%!important;background:var(--zeno-surface)!important;color:var(--zeno-on-accent)!important;
+  box-shadow:none!important;opacity:1!important;transform:scale(1);
+  transition:background-color .16s ease,border-color .16s ease,transform .14s ease!important;
+}
+body.zeno-ember #app .task-row .task-check .task-check-icon,
+body.zeno-ember #dailyPriorityList .task-check .task-check-icon {
+  display:block!important;width:12px;height:12px;overflow:visible;opacity:0;transform:scale(.72);
+  transition:opacity .14s ease,transform .14s ease;
+}
+body.zeno-ember #app .task-row .task-check .task-check-icon path,
+body.zeno-ember #dailyPriorityList .task-check .task-check-icon path {
+  fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+}
+body.zeno-ember #app .task-row .task-check.checked,
+body.zeno-ember #app .task-row.done .task-check,
+body.zeno-ember #dailyPriorityList .task-check.checked {
+  border-color:var(--zeno-accent)!important;background:var(--zeno-accent)!important;color:var(--zeno-on-accent)!important;
+}
+body.zeno-ember #app .task-row .task-check.checked .task-check-icon,
+body.zeno-ember #app .task-row.done .task-check .task-check-icon,
+body.zeno-ember #dailyPriorityList .task-check.checked .task-check-icon {opacity:1;transform:scale(1)}
+body.zeno-ember #app .task-row .task-check:active,
+body.zeno-ember #dailyPriorityList .task-check:active {transform:scale(.93)}
+body.zeno-ember #app .task-row.done {opacity:1!important}
+body.zeno-ember #app .task-row.done .task-name {opacity:1!important;text-decoration:line-through!important}
+
+/* The inline SVG already contains the vivid yellow/orange/red flame gradient. */
+body.zeno-ember #view-home .streak-flame {animation:none!important;filter:drop-shadow(0 2px 8px rgba(238,104,35,.48))!important}
+body.zeno-ember #view-home .streak-flame svg {filter:drop-shadow(0 1px 3px rgba(255,140,30,.2))!important}
+
+/* Add goal task form: explicit Light mode surfaces, text and controls. */
+body.zeno-ember:not([data-theme="dark"]) #taskModal .modal-card {
+  width:min(720px,calc(100vw - 28px));max-height:min(90vh,900px);overflow-y:auto;padding:24px;
+  color:#1C241E!important;background:#FFFFFF!important;border:1px solid #D8D3C8!important;
+  box-shadow:0 24px 70px rgba(24,28,22,.16)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.zeno-ember:not([data-theme="dark"]) #taskModal .modal-title,
+body.zeno-ember:not([data-theme="dark"]) #taskModal .field-label {color:#1C241E!important}
+body.zeno-ember:not([data-theme="dark"]) #taskModal .modal-sub,
+body.zeno-ember:not([data-theme="dark"]) #taskModal .form-help {color:#4A574E!important}
+body.zeno-ember:not([data-theme="dark"]) #taskModal .field,
+body.zeno-ember:not([data-theme="dark"]) #taskModal .select,
+body.zeno-ember:not([data-theme="dark"]) #taskModal .textarea {
+  color:#1C241E!important;-webkit-text-fill-color:#1C241E!important;background:#FFFFFF!important;border:1px solid #D8D3C8!important;
+  opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color-scheme:light;
+}
+body.zeno-ember:not([data-theme="dark"]) #taskModal .field::placeholder,
+body.zeno-ember:not([data-theme="dark"]) #taskModal .textarea::placeholder {color:#7A827B!important;opacity:1}
+body.zeno-ember:not([data-theme="dark"]) #taskModal .select option {color:#1C241E;background:#FFFFFF}
+body.zeno-ember:not([data-theme="dark"]) #taskModal .weekday-picker label span {
+  display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:36px;padding:7px 10px;
+  color:#344139!important;background:#F7F5F0!important;border:1px solid #D8D3C8!important;border-radius:999px;
+  font-size:10px;font-weight:720;cursor:pointer;
+}
+body.zeno-ember:not([data-theme="dark"]) #taskModal .weekday-picker input:checked+span {color:#FFFFFF!important;background:#3B7A57!important;border-color:#3B7A57!important}
+
+/* Add goal task form: explicit Dark mode surfaces, text and controls. */
+body.zeno-ember[data-theme="dark"] #taskModal .modal-card {
+  width:min(720px,calc(100vw - 28px));max-height:min(90vh,900px);overflow-y:auto;padding:24px;
+  color:#F2F5F3!important;background:#1A231E!important;border:1px solid #2C3A32!important;
+  box-shadow:0 26px 78px rgba(0,0,0,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.zeno-ember[data-theme="dark"] #taskModal .modal-title,
+body.zeno-ember[data-theme="dark"] #taskModal .field-label {color:#F2F5F3!important}
+body.zeno-ember[data-theme="dark"] #taskModal .modal-sub,
+body.zeno-ember[data-theme="dark"] #taskModal .form-help {color:#B8C4BC!important}
+body.zeno-ember[data-theme="dark"] #taskModal .field,
+body.zeno-ember[data-theme="dark"] #taskModal .select,
+body.zeno-ember[data-theme="dark"] #taskModal .textarea {
+  color:#F2F5F3!important;-webkit-text-fill-color:#F2F5F3!important;background:#111714!important;border:1px solid #2C3A32!important;
+  opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color-scheme:dark;
+}
+body.zeno-ember[data-theme="dark"] #taskModal .field::placeholder,
+body.zeno-ember[data-theme="dark"] #taskModal .textarea::placeholder {color:#9EADA3!important;opacity:1}
+body.zeno-ember[data-theme="dark"] #taskModal .select option {color:#F2F5F3;background:#111714}
+body.zeno-ember[data-theme="dark"] #taskModal .weekday-picker label span {
+  display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:36px;padding:7px 10px;
+  color:#E4ECE7!important;background:#232E28!important;border:1px solid #405047!important;border-radius:999px;
+  font-size:10px;font-weight:720;cursor:pointer;
+}
+body.zeno-ember[data-theme="dark"] #taskModal .weekday-picker input:checked+span {color:#0E1712!important;background:#52B788!important;border-color:#52B788!important}
+
+body.zeno-ember #taskModal .goal-task-form .form-field {display:grid;gap:7px;min-width:0;margin:0}
+body.zeno-ember #taskModal .goal-task-form .field-label {display:block;margin:0;font-size:10px;font-weight:720;letter-spacing:.015em}
+body.zeno-ember #taskModal .goal-task-form .form-help {font-size:10px;line-height:1.55}
+body.zeno-ember #taskModal .task-form-top {display:grid;grid-template-columns:1fr;gap:13px;margin-bottom:13px}
+body.zeno-ember #taskModal .task-form-grid,
+body.zeno-ember #taskModal .task-form-repeat-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;margin-bottom:13px;align-items:start}
+body.zeno-ember #taskModal .task-form-repeat-grid #taskWeekdaysWrap {min-width:0;padding:0;border:0;background:transparent}
+body.zeno-ember #taskModal .weekday-picker {display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 0}
+body.zeno-ember #taskModal .weekday-picker label {display:inline-flex}
+body.zeno-ember #taskModal .weekday-picker input {position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+body.zeno-ember #taskModal .weekday-picker input:focus-visible+span {outline:2px solid var(--zeno-accent);outline-offset:2px}
+body.zeno-ember #taskModal .modal-actions {margin-top:18px}
+@media(max-width:620px) {
+  body.zeno-ember #taskModal .modal-card {padding:17px}
+  body.zeno-ember #taskModal .task-form-grid,
+  body.zeno-ember #taskModal .task-form-repeat-grid {grid-template-columns:1fr;gap:11px}
+}
+@media(prefers-reduced-motion:reduce) {
+  body.zeno-ember #app .task-check,body.zeno-ember #app .task-check .task-check-icon,
+  body.zeno-ember #dailyPriorityList .priority-item,body.zeno-ember #homeUpcomingList .upcoming-item {transition:none!important}
+}

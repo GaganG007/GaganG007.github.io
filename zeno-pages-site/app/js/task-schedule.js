@@ -42,13 +42,14 @@
     return dates;
   }
 
-  function resolveGoalSchedule({ goalStartDate, goalEndDate, taskStartDate, repeat = 'daily', weekdays = [] } = {}) {
+  function resolveGoalSchedule({ goalStartDate, goalEndDate, taskStartDate, taskEndDate, repeat = 'daily', weekdays = [] } = {}) {
     if (!isDateKey(goalStartDate) || !isDateKey(goalEndDate) ||
         !isDateKey(taskStartDate) || goalEndDate < goalStartDate ||
         (repeat !== 'daily' && repeat !== 'weekly')) return null;
     const startDate = taskStartDate < goalStartDate ? goalStartDate : taskStartDate;
-    const endDate = goalEndDate;
-    if (startDate > endDate) return null;
+    // A task may finish before its parent goal, but never extend beyond it.
+    const endDate = taskEndDate == null || taskEndDate === '' ? goalEndDate : taskEndDate;
+    if (!isDateKey(endDate) || endDate < startDate || endDate > goalEndDate) return null;
     const scheduledDates = buildScheduleDates({ startDate, endDate, repeat, weekdays });
     if (!scheduledDates.length) return null;
     const scheduledDays = Math.floor((Date.parse(endDate + 'T00:00:00.000Z') -

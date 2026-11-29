@@ -135,4 +135,41 @@ assert.equal(schedule.resolveGoalSchedule({
   repeat: "daily"
 }), null, "A repeating task cannot be scheduled after its parent goal target date.");
 
-console.log("PASS: ZENO task schedule regression checks (24 assertions).");
+const shortenedDaily = schedule.resolveGoalSchedule({
+  goalStartDate: "2026-11-01",
+  goalEndDate: "2026-11-30",
+  taskStartDate: "2026-11-25",
+  taskEndDate: "2026-11-27",
+  repeat: "daily"
+});
+assert.equal(shortenedDaily.endDate, "2026-11-27", "An explicit repeat-until date can end before the parent goal.");
+assert.deepEqual(shortenedDaily.scheduledDates, ["2026-11-25", "2026-11-26", "2026-11-27"], "Daily schedule must stop on the selected repeat-until date.");
+
+const shortenedWeekly = schedule.resolveGoalSchedule({
+  goalStartDate: "2026-11-01",
+  goalEndDate: "2026-11-30",
+  taskStartDate: "2026-11-23",
+  taskEndDate: "2026-11-27",
+  repeat: "weekly",
+  weekdays: [1, 3, 5]
+});
+assert.equal(shortenedWeekly.endDate, "2026-11-27", "Weekly schedule must use the explicit repeat-until date.");
+assert.deepEqual(shortenedWeekly.scheduledDates, ["2026-11-23", "2026-11-25", "2026-11-27"], "Weekly dates must stop at the selected repeat-until date.");
+
+assert.equal(schedule.resolveGoalSchedule({
+  goalStartDate: "2026-11-01",
+  goalEndDate: "2026-11-30",
+  taskStartDate: "2026-11-25",
+  taskEndDate: "2026-12-01",
+  repeat: "daily"
+}), null, "A task repeat-until date cannot extend past its parent goal.");
+assert.equal(schedule.resolveGoalSchedule({
+  goalStartDate: "2026-11-01",
+  goalEndDate: "2026-11-30",
+  taskStartDate: "2026-11-25",
+  taskEndDate: "2026-11-24",
+  repeat: "daily"
+}), null, "A task repeat-until date cannot precede its scheduled start date.");
+
+
+console.log("PASS: ZENO task schedule regression checks (30 assertions).");

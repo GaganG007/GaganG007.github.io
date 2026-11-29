@@ -72,10 +72,27 @@ const duplicateRows = [
   { id: "new-done", taskId: "task-1", date: "2026-11-28", done: true, updatedAt: "2026-11-28T09:00:00.000Z" },
   { id: "today", taskId: "task-1", date: "2026-11-29", done: false, updatedAt: "2026-11-29T08:00:00.000Z" }
 ];
-const deduped = schedule.dedupeOccurrences(duplicateRows);
+const deduped = schedule.dedupeOccurrences(duplicateRows, [{ id: "task-1", repeat: "daily", startDate: "2026-11-28" }]);
 assert.equal(deduped.length, 2, "Only one occurrence per task and date should remain.");
 assert.equal(deduped.find(row => row.date === "2026-11-28").done, true, "The latest completion state must win.");
 assert.ok(schedule.isDateKey("2026-11-29"), "Valid ISO date keys should be accepted.");
 assert.ok(!schedule.isDateKey("2026-02-30"), "Impossible calendar dates should be rejected.");
 
-console.log("PASS: ZENO task schedule regression checks (12 assertions).");
+const resurrectedOnceRows = [
+  { id: "completed-yesterday", taskId: "task-once", date: "2026-11-28", done: true, updatedAt: "2026-11-28T10:00:00.000Z" },
+  { id: "resurrected-today", taskId: "task-once", date: "2026-11-29", done: false, updatedAt: "2026-11-29T08:00:00.000Z" }
+];
+const oneTimeCleaned = schedule.dedupeOccurrences(resurrectedOnceRows, [
+  { id: "task-once", repeat: "once", startDate: "2026-11-28" }
+]);
+assert.equal(oneTimeCleaned.length, 1, "A one-time task must have only one occurrence across all dates.");
+assert.equal(oneTimeCleaned[0].id, "completed-yesterday", "When a one-time duplicate exists, preserve the completed historical record.");
+
+const recurringDays = schedule.dedupeOccurrences([
+  { id: "daily-yesterday", taskId: "daily-task", date: "2026-11-28", done: true },
+  { id: "daily-today", taskId: "daily-task", date: "2026-11-29", done: false }
+], [{ id: "daily-task", repeat: "daily", startDate: "2026-11-28" }]);
+assert.equal(recurringDays.length, 2, "Distinct dates for a recurring task must remain separate scheduled occurrences.");
+
+
+console.log("PASS: ZENO task schedule regression checks (15 assertions).");

@@ -95,4 +95,15 @@ const recurringDays = schedule.dedupeOccurrences([
 assert.equal(recurringDays.length, 2, "Distinct dates for a recurring task must remain separate scheduled occurrences.");
 
 
-console.log("PASS: ZENO task schedule regression checks (15 assertions).");
+assert.deepEqual(
+  schedule.buildScheduleDates({
+    startDate: "2026-11-23",
+    endDate: "2026-12-03",
+    repeat: "weekly",
+    weekdays: [1, 4]
+  }),
+  ["2026-11-23", "2026-11-26", "2026-11-30", "2026-12-03"],
+  "A weekly goal schedule must repeat on selected weekdays through its goal end date, inclusive, and stop there."
+);
+
+console.log("PASS: ZENO task schedule regression checks (16 assertions).");

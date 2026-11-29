@@ -40,9 +40,9 @@ try {
     pass("Every service-worker precache asset exists.");
   }
 
-  if (!String(manifest.version || "").includes("task-date-integrity")) fail("Manifest release identifier was not updated.");
+  if (!String(manifest.version || "").includes("once-task-cleanup")) fail("Manifest release identifier was not updated.");
   if (!String(manifest.theme_color || "").toLowerCase().includes("efece6")) fail("Manifest theme colour is not the new light theme.");
-  if (!sw.includes("zeno-app-shell-v13-task-date-integrity")) fail("Service-worker cache key was not bumped.");
+  if (!sw.includes("zeno-app-shell-v14-once-task-cleanup")) fail("Service-worker cache key was not bumped.");
   if (!html.includes('class="zeno-ember"')) fail("Light theme body class missing.");
   if (!html.includes('href="css/ember-theme.css"')) fail("New theme stylesheet not linked.");
   if (!html.includes('src="js/app-experience.js"')) fail("Experience layer script not linked.");
@@ -52,7 +52,7 @@ try {
   const taskSchedule = read(path.join(app, "js", "task-schedule.js"));
   const appJs = read(path.join(app, "js", "app.js"));
   if (!taskSchedule.includes("planGoalTaskEdit") || !appJs.includes("ZenoTaskSchedule.planGoalTaskEdit")) fail("Task occurrence edit integrity logic is missing.");
-  if (!appJs.includes("ZenoTaskSchedule.dedupeOccurrences")) fail("Duplicate task occurrence cleanup is missing.");
+  if (!appJs.includes("ZenoTaskSchedule.dedupeOccurrences(d.occurrences, d.tasks)")) fail("One-time task duplicate cleanup is missing.");
   pass("Task occurrence date-boundary and duplicate-prevention logic exists.");
 
   const experience = read(path.join(app, "js", "app-experience.js"));

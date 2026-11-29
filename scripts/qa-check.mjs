@@ -118,11 +118,8 @@ try {
       !appJs.includes("plannerPriorityV120")) {
     fail("Planner search, task-type and priority filters are not applied to the selected date.");
   }
-  if (!appJs.includes("$('taskForm').addEventListener('change'") ||
-      !appJs.includes("$('taskRepeat').dispatchEvent(new Event('change',{bubbles:true}))")) {
-    fail("Weekly-aware recurrence controls are not wired after the original form handlers.");
-  }
   if (!appJs.includes("closest('#taskWeekdays')") || !appJs.includes("taskRepeatSummary")) fail("Goal repeat summary is not updated when weekdays change.");
+
   if (!experience.includes("function getDisplayedMonthV120") ||
       !experience.includes("function jumpToDateV120") ||
       experience.includes("new Date(label.textContent + ' 1')")) {

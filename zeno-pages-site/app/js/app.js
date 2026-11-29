@@ -461,7 +461,7 @@ function wireEnhancements(){
   $('endDayReviewBtn').addEventListener('click',openEndOfDayReview);
   $('reviewRescheduleBtn').addEventListener('click',rescheduleSelectedPersonal);
   ['plannerSearch','plannerScopeFilter','plannerPriorityFilter'].forEach(id=>$(id).addEventListener(id==='plannerSearch'?'input':'change',renderPlanner));
-  $('clearPlannerFilters').addEventListener('click',()=>{$('plannerSearch').value='';$('plannerScopeFilter').value='all';$('plannerPriorityFilter').value='all';renderPlanner();});
+  $('clearPlannerFilters').addEventListener('click',()=>{$('plannerSearch').value='';$('plannerScopeFilter').value='all';$('plannerScopeFilter').dispatchEvent(new Event('change',{bubbles:true}));$('plannerPriorityFilter').value='all';$('plannerPriorityFilter').dispatchEvent(new Event('change',{bubbles:true}));renderPlanner();});
   $('saveFocusTarget').addEventListener('click',saveFocusTarget);
   $('manualFocusForm').addEventListener('submit',addManualFocus);
   $('focusSessionForm').addEventListener('submit',saveFocusSessionEdit);
@@ -506,6 +506,7 @@ function openWeeklyGoalTaskEditor(goalId){
   const start=today();
   openTaskEditor(start,goalId);
   $('taskRepeat').value='weekly';
+  $('taskRepeat').dispatchEvent(new Event('change',{bubbles:true}));
   setSelectedWeekdays([1,2,3,4,5]);
   const endDate=validDate(goal.deadline)&&goal.deadline>=start?goal.deadline:shiftDate(start,29);
   $('taskDeadline').value=endDate;
@@ -689,6 +690,52 @@ const renderBeforeUnified=render;
 render=function(){const map={home:renderHome,projects:renderProjects,planner:renderPlanner,focus:renderFocus,insights:renderInsights,notes:renderNotes,journey:renderJourney,activity:renderActivity,review:renderWeeklyReview};(map[currentView]||renderHome)();if(currentView==='home')renderHomePreviews();if(currentView!=='notes')$('navNotesCount').textContent=data.notes.length>99?'99+':String(data.notes.length);$('topDate').textContent=dateLabel(today(),{weekday:'short',month:'short',day:'numeric',year:'numeric'});};
 const renderHomeBeforeUnified=renderHome;
 renderHome=function(){renderHomeBeforeUnified();renderHomePreviews();};
+
+
+/* ZENO 1.2.0 — planner reliability and recurring-task form wiring. */
+const unfilteredRenderPlannerV120=renderPlanner;
+function renderPlannerWithFiltersV120(){
+  unfilteredRenderPlannerV120();
+  const plannerQueryV120=$('plannerSearch')?.value?.trim().toLocaleLowerCase()||'';
+  const plannerScopeV120=$('plannerScopeFilter')?.value||'all';
+  const plannerPriorityV120=$('plannerPriorityFilter')?.value||'all';
+  const filtersActiveV120=!!plannerQueryV120||plannerScopeV120!=='all'||plannerPriorityV120!=='all';
+  if(!filtersActiveV120)return;
+  const stats=dayStats(selectedDate);
+  const matches=stats.list.filter(({task,goal})=>{
+    const personal=task.scope==='personal';
+    if(plannerScopeV120==='personal'&&!personal)return false;
+    if(plannerScopeV120==='goal'&&personal)return false;
+    if(plannerPriorityV120!=='all'&&(task.priority||'medium')!==plannerPriorityV120)return false;
+    if(plannerQueryV120){
+      const project=goal?projectById(goal.projectId):null;
+      const haystack=[task.title,task.notes,goal?.title,project?.title,task.priority,personal?'personal task':'goal task',task.repeat]
+        .filter(Boolean).join(' ').toLocaleLowerCase();
+      if(!haystack.includes(plannerQueryV120))return false;
+    }
+    return true;
+  });
+  const personal=matches.filter(x=>x.task.scope==='personal');
+  const goal=matches.filter(x=>x.task.scope!=='personal');
+  let markup='';
+  if(personal.length)markup+='<div class="task-group"><div class="task-group-title"><b>Personal tasks</b><span>'+personal.filter(x=>x.occ.done).length+'/'+personal.length+' complete</span></div>'+personal.map(taskMarkup).join('')+'</div>';
+  if(goal.length)markup+='<div class="task-group"><div class="task-group-title"><b>Goal commitments</b><span>'+goal.filter(x=>x.occ.done).length+'/'+goal.length+' complete</span></div>'+goal.map(taskMarkup).join('')+'</div>';
+  $('selectedTasks').innerHTML=markup?'<div class="task-groups">'+markup+'</div>':empty('No matching tasks.','Try another search, task type or priority filter.');
+  $('selectedTaskCount').textContent=matches.length+' MATCH'+(matches.length===1?'':'ES');
+  $('selectedDateCaption').textContent=matches.length+' of '+stats.total+' scheduled tasks match your filters.';
+}
+renderPlanner=renderPlannerWithFiltersV120;
+
+/* Earlier direct listeners retain their original function references. This
+   bubbled form listener deliberately runs after them and applies the current
+   weekly-aware handler for every recurrence-related field. */
+$('taskForm').addEventListener('change',event=>{
+  const id=event.target?.id;
+  if(id==='taskRepeat')updateRepeatFields('repeat');
+  else if(id==='taskStart')updateRepeatFields('start');
+  else if(id==='taskDuration')updateRepeatFields('duration');
+  else if(id==='taskDeadline')updateRepeatFields('deadline');
+});
 
 wire();wireZeno();wireEnhancements();wireZenoUnified();applyWallpaper(currentView);initialise().then(()=>{restoreTimerState();renderCommandCentre();renderFocusTarget();renderHomePreviews();});
 })();

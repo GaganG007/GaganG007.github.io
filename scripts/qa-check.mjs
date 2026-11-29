@@ -55,6 +55,20 @@ try {
   if (!appJs.includes("ZenoTaskSchedule.dedupeOccurrences(d.occurrences, d.tasks)")) fail("One-time task duplicate cleanup is missing.");
   pass("Task occurrence date-boundary and duplicate-prevention logic exists.");
 
+  if (!html.includes('data-action="add-weekly-goal-task"') ||
+      !html.includes('id="taskWeekdaysWrap"') ||
+      !html.includes('id="taskDeadlineWrap"') ||
+      !html.includes("Weekly goal schedule") ||
+      !html.includes("Repeat through")) {
+    fail("Dedicated weekly goal scheduling controls are missing from the task editor.");
+  }
+  if (!appJs.includes("openWeeklyGoalTaskEditor") ||
+      !appJs.includes("if(action==='add-weekly-goal-task')") ||
+      !appJs.includes("setSelectedWeekdays([1,2,3,4,5])")) {
+    fail("Weekly goal task entry point, weekday defaults or action wiring are missing.");
+  }
+  pass("Dedicated weekly goal setter, weekday picker and goal-end schedule controls exist.");
+
   const experience = read(path.join(app, "js", "app-experience.js"));
   if (!experience.includes("data-planner-mode") || !experience.includes("ember-week-visible")) {
     // The class is assigned programmatically; verify the planner mode hooks are present.

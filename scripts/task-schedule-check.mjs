@@ -106,4 +106,33 @@ assert.deepEqual(
   "A weekly goal schedule must repeat on selected weekdays through its goal end date, inclusive, and stop there."
 );
 
-console.log("PASS: ZENO task schedule regression checks (16 assertions).");
+
+const goalDailySpan = schedule.resolveGoalSchedule({
+  goalStartDate: "2026-11-01",
+  goalEndDate: "2026-11-30",
+  taskStartDate: "2026-11-25",
+  repeat: "daily"
+});
+assert.equal(goalDailySpan.startDate, "2026-11-25", "A goal task created during a goal starts on its chosen scheduled date.");
+assert.equal(goalDailySpan.endDate, "2026-11-30", "A daily task inherits the parent goal's target date.");
+assert.equal(goalDailySpan.scheduledDates.length, 6, "Daily repeats include every day through the parent goal target date.");
+
+const goalWeeklySpan = schedule.resolveGoalSchedule({
+  goalStartDate: "2026-11-01",
+  goalEndDate: "2026-11-30",
+  taskStartDate: "2026-10-20",
+  repeat: "weekly",
+  weekdays: [1, 3, 5]
+});
+assert.equal(goalWeeklySpan.startDate, "2026-11-01", "A repeating task cannot begin before the parent goal timeline.");
+assert.equal(goalWeeklySpan.endDate, "2026-11-30", "A weekly task inherits the parent goal's target date.");
+assert.ok(goalWeeklySpan.scheduledDates.every(date => date >= "2026-11-01" && date <= "2026-11-30"), "Weekly occurrences remain within the parent goal timeline.");
+assert.ok(goalWeeklySpan.scheduledDates.every(date => [1, 3, 5].includes(new Date(date + "T12:00:00.000Z").getUTCDay())), "Weekly task occurrences use only selected weekdays.");
+assert.equal(schedule.resolveGoalSchedule({
+  goalStartDate: "2026-11-01",
+  goalEndDate: "2026-11-30",
+  taskStartDate: "2026-12-01",
+  repeat: "daily"
+}), null, "A repeating task cannot be scheduled after its parent goal target date.");
+
+console.log("PASS: ZENO task schedule regression checks (24 assertions).");

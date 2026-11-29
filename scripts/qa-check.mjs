@@ -55,7 +55,7 @@ try {
   if (!appJs.includes("ZenoTaskSchedule.dedupeOccurrences(d.occurrences, d.tasks)")) fail("One-time task duplicate cleanup is missing.");
   pass("Task occurrence date-boundary and duplicate-prevention logic exists.");
 
-  if (!html.includes('data-action="add-weekly-goal-task"') ||
+  if (!appJs.includes('data-action="add-weekly-goal-task"') ||
       !html.includes('id="taskWeekdaysWrap"') ||
       !html.includes('id="taskDeadlineWrap"') ||
       !html.includes("Weekly goal schedule") ||

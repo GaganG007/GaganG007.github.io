@@ -169,6 +169,7 @@ function cleanState(raw){
  d.tasks=Array.isArray(raw.tasks)?raw.tasks.filter(x=>x&&x.id&&x.title).map(x=>{const goalId=String(x.goalId||'');const scope=x.scope==='personal'||!goalId?'personal':'goal';return {...x,id:String(x.id),title:String(x.title).slice(0,120),scope,goalId:scope==='goal'?goalId:'',startDate:validDate(x.startDate)?x.startDate:validDate(x.date)?x.date:today(),repeat:scope==='goal'&&['daily','weekly'].includes(x.repeat)?x.repeat:'once',weekdays:Array.isArray(x.weekdays)?[...new Set(x.weekdays.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6))].sort((a,b)=>a-b):[1,2,3,4,5],durationDays:clamp(+x.durationDays||1,1,730),priority:['high','medium','low'].includes(x.priority)?x.priority:'medium',estimate:clamp(+x.estimate||0,0,1440),notes:String(x.notes||'').slice(0,500),sortOrder:Number.isFinite(+x.sortOrder)?+x.sortOrder:null,weight:clamp(+x.weight||1,1,10),pinned:!!x.pinned,createdAt:x.createdAt||now,updatedAt:x.updatedAt||now};}).filter(t=>t.scope==='personal'||goalIds.has(t.goalId)):[];
  const taskIds=new Set(d.tasks.map(t=>t.id));
  d.occurrences=Array.isArray(raw.occurrences)?raw.occurrences.filter(x=>x&&x.id&&x.taskId&&validDate(x.date)&&taskIds.has(String(x.taskId))).map((x,i)=>({...x,id:String(x.id),taskId:String(x.taskId),date:x.date,done:!!x.done,completedAt:x.completedAt||null,sortOrder:Number.isFinite(+x.sortOrder)?+x.sortOrder:i,updatedAt:x.updatedAt||now})):[];
+ d.occurrences=ZenoTaskSchedule.dedupeOccurrences(d.occurrences);
  d.focusSessions=Array.isArray(raw.focusSessions)?raw.focusSessions.filter(x=>x&&validDate(x.date)).map(x=>{const seconds=Number.isFinite(+x.seconds)?clamp(+x.seconds,0,43200):clamp((+x.minutes||0)*60,0,43200);return {...x,id:String(x.id||uid()),date:x.date,seconds,minutes:seconds/60,taskId:String(x.taskId||''),mode:String(x.mode||'Focus'),sessionId:String(x.sessionId||''),updatedAt:x.updatedAt||now};}):[];
  d.tombstones=Array.isArray(raw.tombstones)?raw.tombstones.filter(x=>x&&x.id&&x.type&&x.deletedAt).map(x=>({...x,id:String(x.id),type:String(x.type),deletedAt:String(x.deletedAt)})):[];
  const prefs=raw.settings&&typeof raw.settings==='object'?raw.settings:{};d.settings={timeZone:typeof prefs.timeZone==='string'?prefs.timeZone:'auto',locale:typeof prefs.locale==='string'?prefs.locale:'auto',weekStart:['auto',0,1,6,'0','1','6'].includes(prefs.weekStart)?String(prefs.weekStart):'auto',dailyFocusTargetMinutes:clamp(+prefs.dailyFocusTargetMinutes||180,15,720),...(typeof prefs.lastBackupAt==='string'?{lastBackupAt:prefs.lastBackupAt}:{})};
@@ -179,7 +180,7 @@ function cleanState(raw){
 function focusSessionSeconds(session){return Number.isFinite(+session.seconds)?Math.max(0,+session.seconds):Math.max(0,(+session.minutes||0)*60);}
 function totalFocusSeconds(date){const saved=data.focusSessions.filter(s=>s.date===date).reduce((n,s)=>n+focusSessionSeconds(s),0);const pending=timer.sessionId&&timer.startDate===date&&!data.focusSessions.some(s=>s.sessionId===timer.sessionId)?currentTimerElapsed():0;return saved+pending;}
 function formatFocusSeconds(seconds){seconds=Math.max(0,Math.round(seconds));const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=seconds%60;if(h)return `${h}h ${m}m`;if(m)return `${m}m`;return `${s}s`;}
-function addOccurrences(task){const arr=[],count=task.repeat==='once'?1:task.durationDays,days=Array.isArray(task.weekdays)&&task.weekdays.length?task.weekdays:[1,2,3,4,5];for(let i=0;i<count;i++){const date=shiftDate(task.startDate,i);if(task.repeat==='weekly'&&!days.includes(parseDate(date).getDay()))continue;const sortOrder=data.occurrences.filter(o=>o.date===date).length;arr.push({id:uid(),taskId:task.id,date,done:false,completedAt:null,sortOrder,updatedAt:new Date().toISOString()});}return arr;}
+function addOccurrences(task){const endDate=task.repeat==='once'?task.startDate:shiftDate(task.startDate,Math.max(0,task.durationDays-1));const dates=ZenoTaskSchedule.buildScheduleDates({startDate:task.startDate,endDate,repeat:task.repeat,weekdays:task.weekdays});return dates.map(date=>({id:uid(),taskId:task.id,date,done:false,completedAt:null,sortOrder:data.occurrences.filter(o=>o.date===date).length,updatedAt:new Date().toISOString()}));}
 function tasksForGoal(goalId){return data.tasks.filter(t=>t.scope!=='personal'&&t.goalId===goalId).sort((a,b)=>(a.sortOrder??999999)-(b.sortOrder??999999)||a.title.localeCompare(b.title));}
 function occurrencesOn(date){return data.occurrences.filter(o=>o.date===date).map(o=>{const task=taskById(o.taskId);return {occ:o,task,goal:task?.goalId?goalById(task.goalId):null};}).filter(x=>x.task&&(x.task.scope==='personal'||x.goal)).sort((a,b)=>{const ao=Number.isFinite(+a.occ.sortOrder)?+a.occ.sortOrder:999999,bo=Number.isFinite(+b.occ.sortOrder)?+b.occ.sortOrder:999999;return ao-bo||({high:0,medium:1,low:2}[a.task.priority]-({high:0,medium:1,low:2}[b.task.priority]))||a.task.title.localeCompare(b.task.title);});}
 function dayStats(date){const list=occurrencesOn(date);const done=list.filter(x=>x.occ.done).length;return {total:list.length,done,pct:list.length?Math.round(done/list.length*100):0,list};}
@@ -378,11 +379,11 @@ function openEndOfDayReview(){renderReviewModal();openModal('reviewModal');}
 async function rescheduleSelectedPersonal(){
   const ids=[...document.querySelectorAll('[data-review-occ]:checked')].map(x=>x.dataset.reviewOcc),tomorrow=shiftDate(today(),1);if(!ids.length){toast('Select at least one personal task to move.');return;}
   const selected=ids.map(occById).filter(o=>o&&taskById(o.taskId)?.scope==='personal');
-  const ok=await commit(()=>selected.forEach(o=>{const t=taskById(o.taskId);o.date=tomorrow;o.sortOrder=occurrencesOn(tomorrow).length;t.startDate=tomorrow;t.updatedAt=new Date().toISOString();}),`${selected.length} personal task(s) moved to tomorrow.`);
+  const movingIds=new Set(selected.map(o=>o.id)),baseOrder=occurrencesOn(tomorrow).filter(x=>!movingIds.has(x.occ.id)).length;const ok=await commit(()=>selected.forEach((o,index)=>{const t=taskById(o.taskId);o.date=tomorrow;o.sortOrder=baseOrder+index;t.startDate=tomorrow;t.updatedAt=new Date().toISOString();}),`${selected.length} personal task(s) moved to tomorrow.`);
   if(ok){closeModal('reviewModal');selectedDate=tomorrow;viewMonth=new Date(parseDate(tomorrow).getFullYear(),parseDate(tomorrow).getMonth(),1);render();}
 }
 async function togglePinTask(id){const task=taskById(id);if(!task)return;await commit(()=>{task.pinned=!task.pinned;},task.pinned?'Task unpinned.':'Task pinned to your priorities.');}
-async function movePersonalToTomorrow(id){const occ=occById(id),task=taskById(occ?.taskId);if(!occ||task?.scope!=='personal')return toast('Only personal day tasks can be moved this way.');const date=shiftDate(occ.date,1);await commit(()=>{occ.date=date;occ.sortOrder=occurrencesOn(date).length;task.startDate=date;},'Personal task moved to tomorrow.');}
+async function movePersonalToTomorrow(id){const occ=occById(id),task=taskById(occ?.taskId);if(!occ||task?.scope!=='personal')return toast('Only personal day tasks can be moved this way.');const date=shiftDate(occ.date,1),nextOrder=occurrencesOn(date).filter(x=>x.occ.id!==occ.id).length;await commit(()=>{occ.date=date;occ.sortOrder=nextOrder;task.startDate=date;},'Personal task moved to tomorrow.');}
 
 function renderFocusSessionHistory(){
   const host=$('focusSessionHistory');if(!host)return;const sessions=data.focusSessions.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.updatedAt||'').localeCompare(a.updatedAt||'')).slice(0,10);
@@ -499,19 +500,65 @@ cleanState=function(raw){const cleaned=baseCleanRepeat(raw);for(const task of cl
 function selectedWeekdays(){return Array.from(document.querySelectorAll('#taskWeekdays input:checked')).map(x=>Number(x.value)).filter(x=>Number.isInteger(x)&&x>=0&&x<=6);}
 function setSelectedWeekdays(days){const set=new Set((Array.isArray(days)?days:[1,2,3,4,5]).map(Number));document.querySelectorAll('#taskWeekdays input').forEach(x=>x.checked=set.has(Number(x.value)));}
 const baseOpenTaskEditorRelease=openTaskEditor;
-openTaskEditor=function(date=today(),goalId='',task=null){baseOpenTaskEditorRelease(date,goalId,task);const week=task?.repeat==='weekly';setSelectedWeekdays(task?.weekdays||[1,2,3,4,5]);$('taskWeekdaysWrap')?.classList.toggle('hidden',!week);};
+openTaskEditor=function(date=today(),goalId='',task=null){baseOpenTaskEditorRelease(date,goalId,task);const week=task?.repeat==='weekly',recurring=!!task&&['daily','weekly'].includes(task.repeat);setSelectedWeekdays(task?.weekdays||[1,2,3,4,5]);if(recurring)$('taskDeadline').value=shiftDate(task.startDate,Math.max(0,Number(task.durationDays||1)-1));$('taskWeekdaysWrap')?.classList.toggle('hidden',!week);};
 const baseRepeatFieldsRelease=updateRepeatFields;
 updateRepeatFields=function(source='repeat'){baseRepeatFieldsRelease(source);const isGoal=$('taskScope').value==='goal',repeat=$('taskRepeat').value,recurring=isGoal&&['daily','weekly'].includes(repeat);$('taskDurationWrap').classList.toggle('hidden',!recurring);$('taskDeadlineWrap').classList.toggle('hidden',!recurring);$('taskWeekdaysWrap')?.classList.toggle('hidden',!(isGoal&&repeat==='weekly'));if(recurring&&source!=='deadline')$('taskDeadline').value=shiftDate($('taskStart').value||today(),Number($('taskDuration').value||30)-1);if(recurring&&source==='deadline'){const start=parseDate($('taskStart').value||today()),end=parseDate($('taskDeadline').value||$('taskStart').value||today());$('taskDuration').value=String(clamp(Math.floor((end-start)/86400000)+1,1,730));}};
 saveTask=async function(e){
-  e.preventDefault();const scope=$('taskScope').value,title=$('taskTitle').value.trim(),goalId=scope==='goal'?$('taskGoalId').value:'',startDate=$('taskStart').value,repeat=scope==='goal'?$('taskRepeat').value:'once',taskId=$('taskId').value,old=taskById(taskId);
-  if(!title||!validDate(startDate)){toast('Enter a task name and a valid date.');return;}if(scope==='goal'&&!goalById(goalId)){toast('Choose the project goal this task belongs to.');return;}if(old&&old.scope!==scope){toast('Task type cannot be changed after creation.');return;}
-  const weekdays=repeat==='weekly'?selectedWeekdays():[];if(repeat==='weekly'&&!weekdays.length){toast('Select at least one weekday for this recurring task.');return;}
-  let duration=1,endDate=startDate;if(scope==='goal'&&['daily','weekly'].includes(repeat)){endDate=$('taskDeadline').value;if(!validDate(endDate)||endDate<startDate){toast('Choose a valid repeat-until date.');return;}duration=Math.floor((parseDate(endDate)-parseDate(startDate))/86400000)+1;if(duration>730){toast('A recurring goal task can run for up to 730 days.');return;}}
+  e.preventDefault();
+  const scope=$('taskScope').value,title=$('taskTitle').value.trim(),goalId=scope==='goal'?$('taskGoalId').value:'',startDate=$('taskStart').value,repeat=scope==='goal'?$('taskRepeat').value:'once',taskId=$('taskId').value,old=taskById(taskId),previousStartDate=old?.startDate||'';
+  if(!title||!validDate(startDate)){toast('Enter a task name and a valid date.');return;}
+  if(scope==='goal'&&!goalById(goalId)){toast('Choose the project goal this task belongs to.');return;}
+  if(old&&old.scope!==scope){toast('Task type cannot be changed after creation.');return;}
+  const weekdays=repeat==='weekly'?selectedWeekdays():[];
+  if(repeat==='weekly'&&!weekdays.length){toast('Select at least one weekday for this recurring task.');return;}
+  let duration=1,endDate=startDate;
+  if(scope==='goal'&&['daily','weekly'].includes(repeat)){
+    endDate=$('taskDeadline').value;
+    if(!validDate(endDate)||endDate<startDate){toast('Choose a valid repeat-until date.');return;}
+    duration=Math.floor((parseDate(endDate)-parseDate(startDate))/86400000)+1;
+    if(duration>730){toast('A recurring goal task can run for up to 730 days.');return;}
+    const remainingStart=startDate<today()?today():startDate;
+    if(repeat==='weekly'&&endDate>=remainingStart&&!ZenoTaskSchedule.buildScheduleDates({startDate:remainingStart,endDate,repeat,weekdays}).length){
+      toast('No selected weekdays fall within the remaining schedule window. Extend the end date or change the weekdays.');
+      return;
+    }
+  }
   const payload={title,scope,goalId,startDate,repeat,weekdays,durationDays:duration,priority:$('taskPriority').value,estimate:clamp(+$('taskEstimate').value||0,0,1440),weight:scope==='goal'?clamp(+$('taskWeight').value||1,1,10):1,pinned:old?!!old.pinned:false,notes:$('taskNotes').value.trim()};
-  if(old){const ok=await commit(()=>{Object.assign(old,payload);if(scope==='personal'){const occ=data.occurrences.find(o=>o.taskId===old.id);if(occ&&occ.date!==startDate){occ.date=startDate;occ.sortOrder=data.occurrences.filter(o=>o.date===startDate&&o.id!==occ.id).length;}}else{const current=data.occurrences.filter(o=>o.taskId===old.id),history=current.filter(o=>o.done||o.date<today()),historyDates=new Set(history.map(o=>o.date));data.occurrences=data.occurrences.filter(o=>o.taskId!==old.id||historyDates.has(o.date));const scheduleStart=startDate<today()?today():startDate;for(let i=0;i<duration;i++){const date=shiftDate(scheduleStart,i);if(repeat==='weekly'&&!weekdays.includes(parseDate(date).getDay()))continue;if(!historyDates.has(date)){const sortOrder=data.occurrences.filter(o=>o.date===date).length;data.occurrences.push({id:uid(),taskId:old.id,date,done:false,completedAt:null,sortOrder,updatedAt:new Date().toISOString()});}}}},'Task updated.');if(ok){closeModal('taskModal');render();}return;}
-  const newTask={id:uid(),...payload,sortOrder:scope==='goal'?tasksForGoal(goalId).length:data.tasks.filter(t=>t.scope==='personal').length,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()},occ=scope==='goal'&&repeat==='once'?[{id:uid(),taskId:newTask.id,date:startDate,done:false,completedAt:null,sortOrder:0,updatedAt:new Date().toISOString()}]:addOccurrences(newTask);
+  if(old){
+    const ok=await commit(()=>{
+      Object.assign(old,payload);
+      if(scope==='personal'){
+        const occ=data.occurrences.find(o=>o.taskId===old.id);
+        if(occ&&occ.date!==startDate){
+          occ.date=startDate;
+          occ.sortOrder=occurrencesOn(startDate).filter(x=>x.occ.id!==occ.id).length;
+        }
+      }else{
+        const current=data.occurrences.filter(o=>o.taskId===old.id);
+        const plan=ZenoTaskSchedule.planGoalTaskEdit(current,{startDate,endDate,repeat,weekdays,today:today()});
+        data.occurrences=data.occurrences.filter(o=>o.taskId!==old.id);
+        if(repeat==='once'&&current.length){
+          const pending=current.find(o=>!o.done);
+          if(pending&&startDate!==previousStartDate){
+            pending.date=startDate;
+            pending.sortOrder=data.occurrences.filter(o=>o.date===startDate).length;
+          }
+        }
+        data.occurrences.push(...plan.preserved);
+        for(const date of plan.scheduledDates){
+          data.occurrences.push({id:uid(),taskId:old.id,date,done:false,completedAt:null,sortOrder:data.occurrences.filter(o=>o.date===date).length,updatedAt:new Date().toISOString()});
+        }
+      }
+    },'Task updated.');
+    if(ok){closeModal('taskModal');render();}
+    return;
+  }
+  const newTask={id:uid(),...payload,sortOrder:scope==='goal'?tasksForGoal(goalId).length:data.tasks.filter(t=>t.scope==='personal').length,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const occ=addOccurrences(newTask);
   if(scope==='goal'&&repeat==='weekly'&&!occ.length){toast('No selected weekdays fall within the schedule window. Extend the end date.');return;}
-  const ok=await commit(()=>{data.tasks.push(newTask);data.occurrences.push(...occ);},scope==='goal'?(repeat==='daily'?`Goal task scheduled for ${duration} days.`:repeat==='weekly'?`Goal task scheduled on ${weekdays.length} weekday(s).`:'Goal task added.'):'Personal task added for this day.');if(ok){closeModal('taskModal');render();}
+  const successMessage=scope==='goal'?(repeat==='daily'?'Goal task scheduled for '+duration+' days.':repeat==='weekly'?'Goal task scheduled on '+weekdays.length+' weekday(s).':'Goal task added.'):'Personal task added for this day.';
+  const ok=await commit(()=>{data.tasks.push(newTask);data.occurrences.push(...occ);},successMessage);
+  if(ok){closeModal('taskModal');render();}
 };
 
 // Consistent active states and labels for all Insights controls.

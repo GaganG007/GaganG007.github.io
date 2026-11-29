@@ -1,5 +1,5 @@
 /* ZENO PWA service worker — bump CACHE_NAME for every published app release. */
-const CACHE_NAME = 'zeno-app-shell-v17-goal-repeat-ui';
+const CACHE_NAME = 'zeno-app-shell-v18-task-contrast-schedule';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css', './css/zeno-v2.css', './css/prototype.css', './css/ember-theme.css',

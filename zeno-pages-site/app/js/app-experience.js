@@ -197,18 +197,20 @@
   }
 
   /* Month / Week / Day calendar modes reuse the existing calendar and task data. */
+  /* Month / Week / Day planner controls with locale-safe date navigation. */
   function installPlannerModes() {
     var planner = document.getElementById('view-planner');
     var layout = planner && planner.querySelector('.calendar-layout');
     var grid = document.getElementById('calendarGrid');
     if (!planner || !layout || !grid || planner.querySelector('.ember-planner-toolbar')) return;
+
     var toolbar = document.createElement('div');
     toolbar.className = 'ember-planner-toolbar';
     toolbar.innerHTML =
       '<div class="ember-planner-switch" role="group" aria-label="Planner view">' +
-        '<button class="ember-view-btn" type="button" data-planner-mode="month">Month</button>' +
-        '<button class="ember-view-btn" type="button" data-planner-mode="week">Week</button>' +
-        '<button class="ember-view-btn" type="button" data-planner-mode="day">Day</button>' +
+        '<button class="ember-view-btn" type="button" data-planner-mode="month" aria-pressed="false">Month</button>' +
+        '<button class="ember-view-btn" type="button" data-planner-mode="week" aria-pressed="false">Week</button>' +
+        '<button class="ember-view-btn" type="button" data-planner-mode="day" aria-pressed="false">Day</button>' +
       '</div>' +
       '<div class="ember-planner-date-controls">' +
         '<button class="ember-date-btn" type="button" data-planner-shift="-1" aria-label="Previous period">←</button>' +
@@ -216,11 +218,32 @@
         '<button class="ember-date-btn" type="button" data-planner-shift="1" aria-label="Next period">→</button>' +
       '</div>';
     layout.insertAdjacentElement('beforebegin', toolbar);
+
     var mode = safeStorageGet('zeno.planner.mode', 'month');
     if (['month', 'week', 'day'].indexOf(mode) < 0) mode = 'month';
 
-    function selectedCell() { return grid.querySelector('.cal-day.selected'); }
+    function parseDateKeyV120(key) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(key || ''))) return null;
+      var parts = key.split('-').map(Number);
+      var date = new Date(parts[0], parts[1] - 1, parts[2], 12);
+      if (date.getFullYear() !== parts[0] || date.getMonth() !== parts[1] - 1 || date.getDate() !== parts[2]) return null;
+      return date;
+    }
+    function dateKey(date) {
+      return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    }
+    function selectedCell() {
+      return grid.querySelector('.cal-day.selected') || grid.querySelector('.cal-day.today');
+    }
+    function getDisplayedMonthV120() {
+      var firstInMonth = grid.querySelector('.cal-day:not(.outside)[data-date]');
+      var date = parseDateKeyV120(firstInMonth && firstInMonth.dataset.date);
+      if (date) return date;
+      var selected = selectedCell();
+      return parseDateKeyV120(selected && selected.dataset.date);
+    }
     function applyMode() {
+      layout.classList.toggle('zeno-month-view', mode === 'month');
       layout.classList.toggle('zeno-week-view', mode === 'week');
       layout.classList.toggle('zeno-day-view', mode === 'day');
       toolbar.querySelectorAll('[data-planner-mode]').forEach(function (button) {
@@ -229,45 +252,48 @@
         button.setAttribute('aria-pressed', String(active));
       });
       var cells = Array.prototype.slice.call(grid.querySelectorAll('.cal-day'));
-      var selected = cells.findIndex(function (cell) { return cell.classList.contains('selected'); });
-      var selectedWeek = selected < 0 ? 0 : Math.floor(selected / 7);
+      var selectedIndex = cells.findIndex(function (cell) { return cell.classList.contains('selected'); });
+      var selectedWeek = selectedIndex < 0 ? -1 : Math.floor(selectedIndex / 7);
       cells.forEach(function (cell, index) {
-        cell.classList.toggle('zeno-week-visible', Math.floor(index / 7) === selectedWeek);
+        cell.classList.toggle('zeno-week-visible', mode === 'week' && Math.floor(index / 7) === selectedWeek);
       });
       safeStorageSet('zeno.planner.mode', mode);
     }
-    function dateKey(date) {
-      return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
-    }
-    function selectDate(key) {
-      var cell = grid.querySelector('.cal-day[data-date="' + key + '"]');
-      if (!cell) {
-        var label = document.getElementById('monthLabel');
-        var currentMonth = label ? new Date(label.textContent + ' 1') : new Date();
-        var targetDate = new Date(key + 'T12:00:00');
-        var targetMonth = new Date(targetDate.getFullYear(), targetDate.getMonth(), 1);
-        var currentMonthKey = currentMonth.getFullYear() * 12 + currentMonth.getMonth();
-        var targetMonthKey = targetMonth.getFullYear() * 12 + targetMonth.getMonth();
-        var button = document.getElementById(targetMonthKey >= currentMonthKey ? 'nextMonth' : 'prevMonth');
-        if (button) button.click();
-        cell = grid.querySelector('.cal-day[data-date="' + key + '"]');
+    function jumpToDateV120(key) {
+      var target = parseDateKeyV120(key);
+      if (!target) return false;
+      var targetMonth = target.getFullYear() * 12 + target.getMonth();
+      for (var attempt = 0; attempt < 2400; attempt += 1) {
+        var displayed = getDisplayedMonthV120();
+        if (!displayed) return false;
+        var currentMonth = displayed.getFullYear() * 12 + displayed.getMonth();
+        var delta = targetMonth - currentMonth;
+        if (!delta) break;
+        var monthButton = document.getElementById(delta > 0 ? 'nextMonth' : 'prevMonth');
+        if (!monthButton) return false;
+        monthButton.click();
       }
-      if (cell) cell.click();
+      var cell = grid.querySelector('.cal-day[data-date="' + key + '"]');
+      if (!cell) return false;
+      cell.click();
       applyMode();
+      return true;
     }
     function shiftPeriod(direction) {
+      var currentCell = selectedCell();
+      var currentDate = parseDateKeyV120(currentCell && currentCell.dataset.date);
+      if (!currentDate) return;
+      var targetDate;
       if (mode === 'month') {
-        var monthButton = document.getElementById(direction < 0 ? 'prevMonth' : 'nextMonth');
-        if (monthButton) monthButton.click();
-        applyMode();
-        return;
+        targetDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + direction, 1, 12);
+        var lastDay = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0, 12).getDate();
+        targetDate.setDate(Math.min(currentDate.getDate(), lastDay));
+      } else {
+        targetDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + (mode === 'week' ? 7 : 1) * direction, 12);
       }
-      var current = selectedCell();
-      if (!current || !current.dataset.date) return;
-      var date = new Date(current.dataset.date + 'T12:00:00');
-      date.setDate(date.getDate() + (mode === 'week' ? 7 : 1) * direction);
-      selectDate(dateKey(date));
+      jumpToDateV120(dateKey(targetDate));
     }
+
     toolbar.addEventListener('click', function (event) {
       var modeButton = event.target.closest('[data-planner-mode]');
       if (modeButton) {
@@ -276,14 +302,18 @@
         return;
       }
       var shiftButton = event.target.closest('[data-planner-shift]');
-      if (shiftButton) shiftPeriod(Number(shiftButton.dataset.plannerShift));
+      if (shiftButton) {
+        shiftPeriod(Number(shiftButton.dataset.plannerShift));
+        return;
+      }
       if (event.target.closest('[data-planner-today]')) {
         var todayCell = grid.querySelector('.cal-day.today');
         if (todayCell) todayCell.click();
-        else selectDate(dateKey(new Date()));
+        else jumpToDateV120(dateKey(new Date()));
         applyMode();
       }
     });
+
     var gridObserver = new MutationObserver(applyMode);
     gridObserver.observe(grid, { childList: true, subtree: true });
     applyMode();

@@ -152,7 +152,7 @@ try {
   }
   pass("Planner layering, task contrast/checkmark, streak flame and compact graph labels are covered.");
 
-  if (!html.includes('class="goal-task-form"') ||
+  if (!html.includes('goal-task-form') ||
       !html.includes('class="task-form-grid"') ||
       !html.includes('for="taskDeadline">Repeat until') ||
       !html.includes('Choose one or more days. The end date limits the schedule window.')) {

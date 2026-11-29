@@ -40,9 +40,9 @@ try {
     pass("Every service-worker precache asset exists.");
   }
 
-  if (!String(manifest.version || "").includes("planner-reliability")) fail("Manifest release identifier was not updated.");
+  if (!String(manifest.version || "").includes("goal-repeat-ui")) fail("Manifest release identifier was not updated.");
   if (!String(manifest.theme_color || "").toLowerCase().includes("efece6")) fail("Manifest theme colour is not the new light theme.");
-  if (!sw.includes("zeno-app-shell-v16-planner-reliability")) fail("Service-worker cache key was not bumped.");
+  if (!sw.includes("zeno-app-shell-v17-goal-repeat-ui")) fail("Service-worker cache key was not bumped.");
   if (!html.includes('class="zeno-ember"')) fail("Light theme body class missing.");
   if (!html.includes('href="css/ember-theme.css"')) fail("New theme stylesheet not linked.");
   if (!html.includes('src="js/app-experience.js"')) fail("Experience layer script not linked.");
@@ -55,19 +55,24 @@ try {
   if (!appJs.includes("ZenoTaskSchedule.dedupeOccurrences(d.occurrences, d.tasks)")) fail("One-time task duplicate cleanup is missing.");
   pass("Task occurrence date-boundary and duplicate-prevention logic exists.");
 
-  if (!appJs.includes('data-action="add-weekly-goal-task"') ||
+  if (!html.includes('id="taskRepeatWrap"') ||
+      !html.includes('id="taskRepeatSummary"') ||
+      !html.includes('value="daily"') ||
+      !html.includes('value="weekly"') ||
       !html.includes('id="taskWeekdaysWrap"') ||
-      !html.includes('id="taskDeadlineWrap"') ||
-      !html.includes("Weekly goal schedule") ||
-      !html.includes("Repeat through")) {
-    fail("Dedicated weekly goal scheduling controls are missing from the task editor.");
+      !html.includes("Weekly goal schedule")) {
+    fail("Unified goal-task repeat selector or weekday controls are missing.");
   }
-  if (!appJs.includes("openWeeklyGoalTaskEditor") ||
-      !appJs.includes("if(action==='add-weekly-goal-task')") ||
-      !appJs.includes("setSelectedWeekdays([1,2,3,4,5])")) {
-    fail("Weekly goal task entry point, weekday defaults or action wiring are missing.");
+  if (appJs.includes("＋ Add weekly task") ||
+      appJs.includes("add-weekly-goal-task") ||
+      appJs.includes("openWeeklyGoalTaskEditor") ||
+      !appJs.includes("ZenoTaskSchedule.resolveGoalSchedule")) {
+    fail("Goal tasks still use a separate weekly shortcut or do not inherit the parent goal dates.");
   }
-  pass("Dedicated weekly goal setter, weekday picker and goal-end schedule controls exist.");
+  if (!taskSchedule.includes("function resolveGoalSchedule")) {
+    fail("Parent-goal schedule resolver is missing.");
+  }
+  pass("Daily/weekly repeat settings are integrated into Add goal task and bounded by the parent goal.");
 
   const experience = read(path.join(app, "js", "app-experience.js"));
   if (!experience.includes("data-planner-mode") || !experience.includes("ember-week-visible")) {
@@ -100,24 +105,21 @@ try {
   if (themeCss.includes("filter:blur(2px)")) fail("Blur is still enabled in the page-entry animation.");
   pass("Home timer, clean writing surfaces, neutral interactions and crisp rendering rules exist.");
 
-  if (!themeCss.includes("weekly-task-add") ||
-      !themeCss.includes("weekly-schedule-head") ||
+  if (!themeCss.includes("weekly-schedule-head") ||
       !themeCss.includes(".weekday-picker input:checked+span")) {
-    fail("Weekly goal schedule controls are missing their Forest Sage styling.");
+    fail("Goal repeat weekday choices are missing their Forest Sage styling.");
   }
-  pass("Weekly goal schedule controls have responsive Forest Sage styling.");
+  pass("Goal repeat weekday choices have responsive Forest Sage styling.");
 
-  if (!html.includes('content="ZENO-V1.2.0-PLANNER-RELIABILITY"')) fail("App build tag does not match the planner reliability release.");
+  if (!html.includes('content="ZENO-V1.3.0-GOAL-REPEAT-UI"')) fail("App build tag does not match the goal repeat UI release.");
   if (!appJs.includes("function renderPlannerWithFiltersV120") ||
       !appJs.includes("plannerQueryV120") ||
       !appJs.includes("plannerScopeV120") ||
       !appJs.includes("plannerPriorityV120")) {
     fail("Planner search, task-type and priority filters are not applied to the selected date.");
   }
-  if (!appJs.includes("$('taskForm').addEventListener('change'") ||
-      !appJs.includes("$('taskRepeat').dispatchEvent(new Event('change',{bubbles:true}))")) {
-    fail("Weekly-aware recurrence controls are not wired after the original form handlers.");
-  }
+  if (!appJs.includes("closest('#taskWeekdays')") || !appJs.includes("taskRepeatSummary")) fail("Goal repeat summary is not updated when weekdays change.");
+
   if (!experience.includes("function getDisplayedMonthV120") ||
       !experience.includes("function jumpToDateV120") ||
       experience.includes("new Date(label.textContent + ' 1')")) {
@@ -133,7 +135,22 @@ try {
       !themeCss.includes("color:var(--zeno-text)!important")) {
     fail("Light/dark task-row contrast overrides are missing.");
   }
-  pass("Planner filters, locale-safe Month/Week/Day navigation, recurrence controls and task contrast regressions are covered.");
+  if (!themeCss.includes(".task-check::after") ||
+      !themeCss.includes(".task-check.checked::after") ||
+      !themeCss.includes("text-decoration:line-through!important")) {
+    fail("Visible task completion checkmark and completed-text styling are missing.");
+  }
+  if (!appJs.includes("zenoStreakOuter") || !appJs.includes("zenoStreakInner")) {
+    fail("Independent warm streak flame gradients are missing.");
+  }
+  if (!appJs.includes("const maxTicks=width<380?3:width<560?4:5;") ||
+      !appJs.includes('text-anchor="${i===0?')) {
+    fail("Insights x-axis label density or edge anchoring is missing.");
+  }
+  if (!themeCss.includes("z-index:9999!important") || !themeCss.includes("z-index:10001!important")) {
+    fail("Planner dropdown stacking fix is missing.");
+  }
+  pass("Planner layering, task contrast/checkmark, streak flame and compact graph labels are covered.");
 
 
 } catch (error) {

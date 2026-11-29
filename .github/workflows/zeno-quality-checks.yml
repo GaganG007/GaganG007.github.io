@@ -2,7 +2,7 @@ name: ZENO Quality Checks
 
 on:
   push:
-    branches: ["main", "zeno-1.1.3-redesign", "zeno-1.1.6-service-worker-repair"]
+    branches: ["main", "zeno-1.1.3-redesign", "zeno-1.1.6-service-worker-repair", "zeno-1.1.7-task-date-integrity"]
   pull_request:
     branches: ["main"]
 
@@ -18,10 +18,13 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check zeno-pages-site/app/js/app.js
+          node --check zeno-pages-site/app/js/task-schedule.js
           node --check zeno-pages-site/app/js/install-gate.js
           node --check zeno-pages-site/app/js/app-experience.js
           node --check zeno-pages-site/assets/js/site.js
       - name: Validate app shell, manifest and precache
         run: node scripts/qa-check.mjs
+      - name: Run task schedule regression tests
+        run: node scripts/task-schedule-check.mjs
       - name: Check patch whitespace
         run: git diff --check

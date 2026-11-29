@@ -42,19 +42,40 @@
     return dates;
   }
 
-  function dedupeOccurrences(records) {
+  function dedupeOccurrences(records, tasks = []) {
+    const taskById = new Map(
+      (Array.isArray(tasks) ? tasks : []).filter(task => task && task.id)
+        .map(task => [String(task.id), task])
+    );
     const unique = new Map();
+
+    function preferCandidate(candidate, previous, task) {
+      const candidateTime = Date.parse(candidate.updatedAt || '') || 0;
+      const previousTime = Date.parse(previous.updatedAt || '') || 0;
+      if (candidate.date === previous.date) {
+        if (candidateTime !== previousTime) return candidateTime > previousTime;
+        return !!candidate.done && !previous.done;
+      }
+
+      // A one-time task can have only one dated occurrence. When a previous
+      // edit accidentally created a second date, keep a completed record first.
+      if (!!candidate.done !== !!previous.done) return !!candidate.done;
+
+      const candidateMatchesStart = task?.startDate === candidate.date;
+      const previousMatchesStart = task?.startDate === previous.date;
+      if (candidateMatchesStart !== previousMatchesStart) return candidateMatchesStart;
+      if (candidateTime !== previousTime) return candidateTime > previousTime;
+      return candidate.date < previous.date;
+    }
+
     for (const occurrence of Array.isArray(records) ? records : []) {
       if (!occurrence || !occurrence.taskId || !isDateKey(occurrence.date)) continue;
-      const key = String(occurrence.taskId) + '::' + occurrence.date;
+      const taskId = String(occurrence.taskId);
+      const task = taskById.get(taskId);
+      const oneTime = task?.repeat === 'once';
+      const key = oneTime ? taskId + '::once' : taskId + '::' + occurrence.date;
       const previous = unique.get(key);
-      if (!previous) {
-        unique.set(key, occurrence);
-        continue;
-      }
-      const previousTime = Date.parse(previous.updatedAt || '') || 0;
-      const nextTime = Date.parse(occurrence.updatedAt || '') || 0;
-      if (nextTime > previousTime || (nextTime === previousTime && occurrence.done && !previous.done)) {
+      if (!previous || preferCandidate(occurrence, previous, task)) {
         unique.set(key, occurrence);
       }
     }

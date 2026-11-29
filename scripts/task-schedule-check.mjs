@@ -78,4 +78,4 @@ assert.equal(deduped.find(row => row.date === "2026-11-28").done, true, "The lat
 assert.ok(schedule.isDateKey("2026-11-29"), "Valid ISO date keys should be accepted.");
 assert.ok(!schedule.isDateKey("2026-02-30"), "Impossible calendar dates should be rejected.");
 
-console.log("PASS: ZENO task schedule regression checks (8 assertions).");
+console.log("PASS: ZENO task schedule regression checks (12 assertions).");

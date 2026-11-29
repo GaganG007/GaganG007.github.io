@@ -890,6 +890,9 @@ function updateTaskScheduleFieldsV140(source='init'){
   }else{
     end=$('taskDeadline').value;
   }
+  // Keep the selected end date inside both the goal window and 730-day limit.
+  const latestAllowedEnd=shiftDate(start,maxDays-1);
+  if(end>latestAllowedEnd)end=latestAllowedEnd;
   const duration=Math.floor((parseDate(end)-parseDate(start))/86400000)+1;
   $('taskDeadline').value=end;
   $('taskDuration').value=String(duration);

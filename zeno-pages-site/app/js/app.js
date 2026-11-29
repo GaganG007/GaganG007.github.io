@@ -84,7 +84,7 @@ function dayStats(date){const list=occurrencesOn(date);return{total:list.length,
 function weekFocus(){return data.focusSessions.filter(s=>s.date>=shiftDate(today(),-6)&&s.date<=today()).reduce((n,s)=>n+s.minutes,0)}
 function streakStats(){const active=new Set(data.occurrences.filter(o=>o.done).map(o=>o.date));let current=0,start=active.has(today())?today():active.has(shiftDate(today(),-1))?shiftDate(today(),-1):'';if(start){let d=start;while(active.has(d)){current++;d=shiftDate(d,-1);}}let best=0,run=0,dates=[...active].sort();let prev='';for(const date of dates){if(prev&&shiftDate(prev,1)===date)run++;else run=1;best=Math.max(best,run);prev=date;}return{current,best};}
 function empty(title,copy){return `<div class="empty"><strong>${esc(title)}</strong>${esc(copy)}</div>`}
-function taskMarkup(x){const {occ,task,goal}=x;return `<div class="task-row ${occ.done?'done':''}"><button class="task-check ${occ.done?'checked':''}" data-action="toggle-occ" aria-pressed="${occ.done?'true':'false'}" data-id="${esc(occ.id)}" aria-label="${occ.done?'Mark incomplete':'Mark complete'}"><span>${occ.done?'✓':''}</span></button><div class="task-main"><div class="task-name">${esc(task.title)}</div><div class="task-meta"><span>${esc(goal?.title||'Goal')}</span><span>·</span><span>${esc(task.repeat==='weekly'?'WEEKLY':task.repeat==='daily'?'DAILY':'ONCE')}</span>${task.estimate?`<span>· ${task.estimate} MIN</span>`:''}</div></div><div class="task-tools"><button class="tool-btn" data-action="edit-task" data-id="${esc(task.id)}" title="Edit task">✎</button><button class="tool-btn delete" data-action="delete-task" data-id="${esc(task.id)}" title="Delete task">×</button></div></div>`}
+function taskMarkup(x){const {occ,task,goal}=x;return `<div class="task-row ${occ.done?'done':''}"><button class="task-check ${occ.done?'checked':''}" data-action="toggle-occ" aria-pressed="${occ.done?'true':'false'}" data-id="${esc(occ.id)}" aria-label="${occ.done?'Mark incomplete':'Mark complete'}"><svg class="task-check-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.2 8.2 3 3.1 6.8-7"/></svg></button><div class="task-main"><div class="task-name">${esc(task.title)}</div><div class="task-meta"><span>${esc(goal?.title||'Goal')}</span><span>·</span><span>${esc(task.repeat==='weekly'?'WEEKLY':task.repeat==='daily'?'DAILY':'ONCE')}</span>${task.estimate?`<span>· ${task.estimate} MIN</span>`:''}</div></div><div class="task-tools"><button class="tool-btn" data-action="edit-task" data-id="${esc(task.id)}" title="Edit task">✎</button><button class="tool-btn delete" data-action="delete-task" data-id="${esc(task.id)}" title="Delete task">×</button></div></div>`}
 function projectMarkup(p){const goals=goalsForProject(p.id),pct=projectProgress(p);return `<article class="card project-card ${selectedProjectId===p.id?'selected':''}" data-action="select-project" data-id="${esc(p.id)}"><div class="project-top"><div><h3 class="project-name">${esc(p.title)}</h3><p class="project-desc">${esc(p.description||'A project in progress.')}</p></div><span class="tag">${esc(p.status.toUpperCase())}</span></div><div class="progress-row"><span>${goals.length} GOALS</span><strong>${pct}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="project-meta"><span>${p.deadline?'TARGET '+esc(dateLabel(p.deadline,{month:'short',day:'numeric',year:'numeric'})):'NO TARGET DATE'}</span><span>${goals.reduce((n,g)=>n+goalCounts(g).done,0)} TASK OCCURRENCES DONE</span></div></article>`}
 function goalMarkup(g){const count=goalCounts(g),pct=goalProgress(g);return `<article class="goal-card"><div class="project-top"><div><h3>${esc(g.title)}</h3><p>${esc(g.description||'A meaningful step within this project.')}</p></div><div class="goal-actions"><button class="tool-btn" data-action="edit-goal" data-id="${esc(g.id)}" title="Edit goal">✎</button><button class="tool-btn delete" data-action="delete-goal" data-id="${esc(g.id)}" title="Delete goal">×</button></div></div><div class="progress-row"><span>${count.done} / ${count.total} DAILY ACTIONS</span><strong>${pct}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="project-meta"><span>${esc(dateLabel(g.startDate,{month:'short',day:'numeric'}))} — ${esc(dateLabel(g.deadline,{month:'short',day:'numeric',year:'numeric'}))}</span><span>WEIGHT ${g.weight}</span></div><div class="goal-tasks"><div class="goal-tasks-head"><b>Tasks under this goal</b><button class="btn small" data-action="add-goal-task" data-id="${esc(g.id)}">＋ Add task</button></div><div class="task-list">${tasksForGoal(g.id).length?tasksForGoal(g.id).map(t=>{const occ=occurrencesForTask(t.id).sort((a,b)=>a.date.localeCompare(b.date));const completed=occ.filter(o=>o.done).length;return `<div class="task-row"><div class="task-main"><div class="task-name">${esc(t.title)}</div><div class="task-meta"><span>${esc(t.repeat==='daily'?`DAILY · ${t.durationDays} DAYS`:`ONE-TIME · ${dateLabel(t.startDate)}`)}</span><span>· ${completed}/${occ.length} COMPLETE</span></div></div><div class="task-tools"><button class="tool-btn" data-action="edit-task" data-id="${esc(t.id)}">✎</button><button class="tool-btn delete" data-action="delete-task" data-id="${esc(t.id)}">×</button></div></div>`}).join(''):empty('No tasks yet','Add the actions that will complete this goal.')}</div></div></article>`}
 function renderHome(){const now=new Date(),hour=now.getHours(),greeting=hour<12?'Good morning.':hour<17?'Good afternoon.':'Good evening.';$('greeting').textContent=greeting;$('greetingSub').textContent='Quiet focus. Meaningful progress.';const st=streakStats();$('streakNow').textContent=st.current;$('streakBest').textContent=st.best;const s=dayStats(today());$('todayCount').textContent=`${s.total} TASK${s.total===1?'':'S'}`;$('homeTasks').innerHTML=s.list.length?s.list.map(taskMarkup).join(''):empty('A clear page.','Add a personal task for today, or create a goal task inside Projects.');$('todaySummary').textContent=`${s.done} / ${s.total} completed`;$('todayPct').textContent=`${s.pct}%`;$('todayProgress').style.width=`${s.pct}%`;$('weekFocus').textContent=weekFocus()>=60?`${(weekFocus()/60).toFixed(1)}h`:`${weekFocus()}m`;$('activeProjects').textContent=data.projects.filter(p=>p.status==='active').length;const active=data.projects.filter(p=>p.status==='active').slice(0,3);$('homeProjects').innerHTML=active.length?active.map(p=>`<div style="margin-bottom:13px"><div class="progress-row"><strong>${esc(p.title)}</strong><span>${projectProgress(p)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${projectProgress(p)}%"></div></div><div class="small-text" style="margin-top:5px">${goalsForProject(p.id).length} goals</div></div>`).join(''):'<div class="empty"><strong>No project yet.</strong>Create a project, define its goals and begin.</div>';}
@@ -359,7 +359,7 @@ async function undoLastChange(){if(!undoSnapshot)return;const restore=cloneData(
 function renderDailyPriorities(){
   const host=$('dailyPriorityList');if(!host)return;
   const pending=dayStats(today()).list.filter(x=>!x.occ.done).sort((a,b)=>Number(!!b.task.pinned)-Number(!!a.task.pinned)||({high:0,medium:1,low:2}[a.task.priority]??1)-({high:0,medium:1,low:2}[b.task.priority]??1)||a.task.title.localeCompare(b.task.title)).slice(0,3);
-  host.innerHTML=pending.length?pending.map((x,i)=>`<div class="priority-item"><span class="priority-rank">${i+1}</span><div class="priority-main"><strong>${esc(x.task.title)}</strong><small>${x.task.scope==='personal'?'Personal task':`Goal · ${esc(x.goal?.title||'Goal')}`} · ${esc(x.task.priority||'medium')} priority</small></div><button class="priority-star" data-action="toggle-pin-task" data-id="${esc(x.task.id)}" aria-label="${x.task.pinned?'Unpin':'Pin'} ${esc(x.task.title)}">${x.task.pinned?'★':'☆'}</button><button class="task-check" data-action="toggle-occ" data-id="${esc(x.occ.id)}" aria-label="Complete ${esc(x.task.title)}"><span></span></button></div>`).join(''):empty('Your priorities are clear.','Add a task or enjoy the space you have created.');
+  host.innerHTML=pending.length?pending.map((x,i)=>`<div class="priority-item"><span class="priority-rank">${i+1}</span><div class="priority-main"><strong>${esc(x.task.title)}</strong><small>${x.task.scope==='personal'?'Personal task':`Goal · ${esc(x.goal?.title||'Goal')}`} · ${esc(x.task.priority||'medium')} priority</small></div><button class="priority-star" data-action="toggle-pin-task" data-id="${esc(x.task.id)}" aria-label="${x.task.pinned?'Unpin':'Pin'} ${esc(x.task.title)}">${x.task.pinned?'★':'☆'}</button><button class="task-check" data-action="toggle-occ" data-id="${esc(x.occ.id)}" aria-pressed="false" aria-label="Complete ${esc(x.task.title)}"><svg class="task-check-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.2 8.2 3 3.1 6.8-7"/></svg></button></div>`).join(''):empty('Your priorities are clear.','Add a task or enjoy the space you have created.');
 }
 function renderUpcoming(){
   const host=$('homeUpcomingList');if(!host)return;const list=[];
@@ -588,6 +588,7 @@ saveTask=async function(e){
         goalStartDate:goal.startDate,
         goalEndDate:goal.deadline,
         taskStartDate:startDate,
+        taskEndDate:$('taskDeadline').value,
         repeat,
         weekdays
       });
@@ -822,6 +823,124 @@ $('taskForm').addEventListener('change',event=>{
   else if(id==='taskDuration')updateRepeatFields('duration');
   else if(id==='taskDeadline')updateRepeatFields('deadline');
 });
+
+
+/* ZENO 1.4.0 — opaque task cards, restored circle checks and bounded goal schedules. */
+const updateTaskScopeFieldsV140Base=updateTaskScopeFields;
+updateTaskScopeFields=function(){
+  const isGoal=$('taskScope').value==='goal';
+  const isEditing=!!$('taskId').value;
+  $('taskScope').disabled=isEditing;
+  $('taskGoalWrap').classList.toggle('hidden',!isGoal);
+  $('taskRepeatWrap').classList.toggle('hidden',!isGoal);
+  $('taskGoalId').required=isGoal;
+  $('taskRepeat').disabled=!isGoal;
+  if(!isGoal)$('taskRepeat').value='once';
+  else if(!$('taskRepeat').value)$('taskRepeat').value='daily';
+  updateTaskScheduleFieldsV140('init');
+};
+function updateTaskScheduleFieldsV140(source='init'){
+  const isGoal=$('taskScope').value==='goal';
+  const repeat=isGoal?$('taskRepeat').value:'once';
+  const recurring=isGoal&&(repeat==='daily'||repeat==='weekly');
+  const weekly=isGoal&&repeat==='weekly';
+  $('taskDurationWrap').classList.toggle('hidden',!recurring);
+  $('taskDeadlineWrap').classList.toggle('hidden',!recurring);
+  $('taskWeekdaysWrap').classList.toggle('hidden',!weekly);
+  if(!isGoal){$('taskRepeatSummary').textContent='Personal tasks appear only on their scheduled date.';return;}
+  const goal=goalById($('taskGoalId').value);
+  if(!goal||!validDate(goal.startDate)||!validDate(goal.deadline)){
+    $('taskRepeatSummary').textContent='Choose a Project goal with a valid timeline.';
+    return;
+  }
+  const start=$('taskStart').value||today();
+  if(!validDate(start)){ $('taskRepeatSummary').textContent='Choose a valid scheduled date.';return; }
+  const maxDays=Math.min(730,Math.floor((parseDate(goal.deadline)-parseDate(start))/86400000)+1);
+  if(maxDays<1){
+    $('taskDuration').value='1';
+    $('taskDeadline').value=start;
+    $('taskRepeatSummary').textContent='The scheduled date is after this goal target date. Change the date or update the goal timeline.';
+    return;
+  }
+  $('taskDuration').max=String(maxDays);
+  $('taskDeadline').min=start;
+  $('taskDeadline').max=goal.deadline;
+  if(!recurring){
+    $('taskRepeatSummary').textContent='One-time task. It appears only on its scheduled date.';
+    return;
+  }
+  let end='';
+  if(source==='duration'){
+    const requested=Math.floor(Number($('taskDuration').value)||1);
+    const days=Math.max(1,Math.min(maxDays,requested));
+    $('taskDuration').value=String(days);
+    end=shiftDate(start,days-1);
+  }else if(source==='deadline'){
+    end=$('taskDeadline').value;
+    if(!validDate(end)||end<start)end=start;
+    if(end>goal.deadline)end=goal.deadline;
+    const span=Math.floor((parseDate(end)-parseDate(start))/86400000)+1;
+    if(span>730)end=shiftDate(start,729);
+  }else if(source==='start'){
+    const requested=Math.max(1,Math.floor(Number($('taskDuration').value)||1));
+    end=shiftDate(start,Math.min(maxDays,requested)-1);
+  }else if(source==='goal'||!validDate($('taskDeadline').value)||$('taskDeadline').value<start||$('taskDeadline').value>goal.deadline){
+    end=goal.deadline;
+    if(Math.floor((parseDate(end)-parseDate(start))/86400000)+1>730)end=shiftDate(start,729);
+  }else{
+    end=$('taskDeadline').value;
+  }
+  const duration=Math.floor((parseDate(end)-parseDate(start))/86400000)+1;
+  $('taskDeadline').value=end;
+  $('taskDuration').value=String(duration);
+  const weekdayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const picked=selectedWeekdays();
+  const scheduleLabel=weekly
+    ?'Weekly on '+(picked.length?picked.map(day=>weekdayNames[day]).join(', '):'no days selected')
+    :'Daily';
+  $('taskRepeatSummary').textContent=scheduleLabel+' · '+dateLabel(start,{month:'short',day:'numeric',year:'numeric'})+' through '+dateLabel(end,{month:'short',day:'numeric',year:'numeric'})+'.';
+}
+updateRepeatFields=updateTaskScheduleFieldsV140;
+const openTaskEditorV140Base=openTaskEditor;
+openTaskEditor=function(date=today(),goalId='',task=null){
+  openTaskEditorV140Base(date,goalId,task);
+  const goal=goalById($('taskGoalId').value||goalId||task?.goalId||'');
+  const start=$('taskStart').value||date||today();
+  if(task&&['daily','weekly'].includes(task.repeat)){
+    $('taskDuration').value=String(Math.max(1,Math.min(730,Number(task.durationDays)||1)));
+    $('taskDeadline').value=shiftDate(task.startDate,Math.max(1,Math.min(730,Number(task.durationDays)||1))-1);
+  }else if(goal){
+    $('taskDeadline').value=goal.deadline;
+  }
+  if(goal&&validDate(goal.deadline)&&start<goal.startDate&&!task)$('taskStart').value=goal.startDate;
+  updateTaskScheduleFieldsV140('init');
+};
+function toggleOccurrenceV140(id){
+  const occurrence=occById(id);
+  if(!occurrence||occurrence.date>today()){
+    if(occurrence)toast('You can complete this task on its scheduled date.');
+    return;
+  }
+  const next=!occurrence.done;
+  commit(()=>{
+    occurrence.done=next;
+    occurrence.completedAt=next?new Date().toISOString():null;
+  },next?'Task completed.':'Task reopened.',()=>{
+    render();
+    renderCommandCentre();
+  });
+}
+toggleOccurrence=toggleOccurrenceV140;
+$('taskScope').addEventListener('change',()=>{
+  updateTaskScopeFields();
+  updateTaskScheduleFieldsV140('goal');
+});
+$('taskGoalId').addEventListener('change',()=>updateTaskScheduleFieldsV140('goal'));
+$('taskStart').addEventListener('input',()=>updateTaskScheduleFieldsV140('start'));
+$('taskDuration').addEventListener('input',()=>updateTaskScheduleFieldsV140('duration'));
+$('taskDeadline').addEventListener('input',()=>updateTaskScheduleFieldsV140('deadline'));
+$('taskRepeat').addEventListener('change',()=>updateTaskScheduleFieldsV140('repeat'));
+$('taskWeekdays').addEventListener('change',()=>updateTaskScheduleFieldsV140('weekdays'));
 
 wire();wireZeno();wireEnhancements();wireZenoUnified();applyWallpaper(currentView);initialise().then(()=>{restoreTimerState();renderCommandCentre();renderFocusTarget();renderHomePreviews();});
 })();

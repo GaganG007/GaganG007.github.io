@@ -42,6 +42,20 @@
     return dates;
   }
 
+  function resolveGoalSchedule({ goalStartDate, goalEndDate, taskStartDate, repeat = 'daily', weekdays = [] } = {}) {
+    if (!isDateKey(goalStartDate) || !isDateKey(goalEndDate) ||
+        !isDateKey(taskStartDate) || goalEndDate < goalStartDate ||
+        (repeat !== 'daily' && repeat !== 'weekly')) return null;
+    const startDate = taskStartDate < goalStartDate ? goalStartDate : taskStartDate;
+    const endDate = goalEndDate;
+    if (startDate > endDate) return null;
+    const scheduledDates = buildScheduleDates({ startDate, endDate, repeat, weekdays });
+    if (!scheduledDates.length) return null;
+    const scheduledDays = Math.floor((Date.parse(endDate + 'T00:00:00.000Z') -
+      Date.parse(startDate + 'T00:00:00.000Z')) / 86400000) + 1;
+    return { startDate, endDate, scheduledDays, scheduledDates };
+  }
+
   function dedupeOccurrences(records, tasks = []) {
     const taskById = new Map(
       (Array.isArray(tasks) ? tasks : []).filter(task => task && task.id)
@@ -110,6 +124,7 @@
     isDateKey,
     shiftDateKey,
     buildScheduleDates,
+    resolveGoalSchedule,
     dedupeOccurrences,
     planGoalTaskEdit
   });

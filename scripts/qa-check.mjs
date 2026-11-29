@@ -40,9 +40,9 @@ try {
     pass("Every service-worker precache asset exists.");
   }
 
-  if (!String(manifest.version || "").includes("weekly-goal-scheduler")) fail("Manifest release identifier was not updated.");
+  if (!String(manifest.version || "").includes("planner-reliability")) fail("Manifest release identifier was not updated.");
   if (!String(manifest.theme_color || "").toLowerCase().includes("efece6")) fail("Manifest theme colour is not the new light theme.");
-  if (!sw.includes("zeno-app-shell-v15-weekly-goal-scheduler")) fail("Service-worker cache key was not bumped.");
+  if (!sw.includes("zeno-app-shell-v16-planner-reliability")) fail("Service-worker cache key was not bumped.");
   if (!html.includes('class="zeno-ember"')) fail("Light theme body class missing.");
   if (!html.includes('href="css/ember-theme.css"')) fail("New theme stylesheet not linked.");
   if (!html.includes('src="js/app-experience.js"')) fail("Experience layer script not linked.");
@@ -106,6 +106,35 @@ try {
     fail("Weekly goal schedule controls are missing their Forest Sage styling.");
   }
   pass("Weekly goal schedule controls have responsive Forest Sage styling.");
+
+  if (!html.includes('content="ZENO-V1.2.0-PLANNER-RELIABILITY"')) fail("App build tag does not match the planner reliability release.");
+  if (!appJs.includes("function renderPlannerWithFiltersV120") ||
+      !appJs.includes("plannerQueryV120") ||
+      !appJs.includes("plannerScopeV120") ||
+      !appJs.includes("plannerPriorityV120")) {
+    fail("Planner search, task-type and priority filters are not applied to the selected date.");
+  }
+  if (!appJs.includes("$('taskForm').addEventListener('change'") ||
+      !appJs.includes("$('taskRepeat').dispatchEvent(new Event('change',{bubbles:true}))")) {
+    fail("Weekly-aware recurrence controls are not wired after the original form handlers.");
+  }
+  if (!experience.includes("function getDisplayedMonthV120") ||
+      !experience.includes("function jumpToDateV120") ||
+      experience.includes("new Date(label.textContent + ' 1')")) {
+    fail("Planner month/week/day navigation is not using locale-safe date keys.");
+  }
+  if (!themeCss.includes("body.zeno-ember #view-planner .planner-filters") ||
+      !themeCss.includes("z-index:80!important") ||
+      !themeCss.includes("overflow:visible!important")) {
+    fail("Planner filter dropdown stacking protection is missing.");
+  }
+  if (!themeCss.includes("body.zeno-ember #app .task-row") ||
+      !themeCss.includes("background:var(--zeno-task)!important") ||
+      !themeCss.includes("color:var(--zeno-text)!important")) {
+    fail("Light/dark task-row contrast overrides are missing.");
+  }
+  pass("Planner filters, locale-safe Month/Week/Day navigation, recurrence controls and task contrast regressions are covered.");
+
 
 } catch (error) {
   console.error(error);

@@ -40,9 +40,9 @@ try {
     pass("Every service-worker precache asset exists.");
   }
 
-  if (!String(manifest.version || "").includes("goal-repeat-ui")) fail("Manifest release identifier was not updated.");
+  if (!String(manifest.version || "").includes("task-contrast-schedule")) fail("Manifest release identifier was not updated.");
   if (!String(manifest.theme_color || "").toLowerCase().includes("efece6")) fail("Manifest theme colour is not the new light theme.");
-  if (!sw.includes("zeno-app-shell-v17-goal-repeat-ui")) fail("Service-worker cache key was not bumped.");
+  if (!sw.includes("zeno-app-shell-v18-task-contrast-schedule")) fail("Service-worker cache key was not bumped.");
   if (!html.includes('class="zeno-ember"')) fail("Light theme body class missing.");
   if (!html.includes('href="css/ember-theme.css"')) fail("New theme stylesheet not linked.");
   if (!html.includes('src="js/app-experience.js"')) fail("Experience layer script not linked.");
@@ -60,7 +60,7 @@ try {
       !html.includes('value="daily"') ||
       !html.includes('value="weekly"') ||
       !html.includes('id="taskWeekdaysWrap"') ||
-      !html.includes("Weekly goal schedule")) {
+      !html.includes("Repeat on")) {
     fail("Unified goal-task repeat selector or weekday controls are missing.");
   }
   if (appJs.includes("＋ Add weekly task") ||
@@ -111,7 +111,7 @@ try {
   }
   pass("Goal repeat weekday choices have responsive Forest Sage styling.");
 
-  if (!html.includes('content="ZENO-V1.3.0-GOAL-REPEAT-UI"')) fail("App build tag does not match the goal repeat UI release.");
+  if (!html.includes('content="ZENO-V1.4.0-TASK-CONTRAST-SCHEDULE"')) fail("App build tag does not match the goal repeat UI release.");
   if (!appJs.includes("function renderPlannerWithFiltersV120") ||
       !appJs.includes("plannerQueryV120") ||
       !appJs.includes("plannerScopeV120") ||
@@ -151,6 +151,38 @@ try {
     fail("Planner dropdown stacking fix is missing.");
   }
   pass("Planner layering, task contrast/checkmark, streak flame and compact graph labels are covered.");
+
+  if (!html.includes('class="goal-task-form"') ||
+      !html.includes('class="task-form-grid"') ||
+      !html.includes('for="taskDeadline">Repeat until') ||
+      !html.includes('Choose one or more days. The end date limits the schedule window.')) {
+    fail("Goal task form structure, repeat-until field, or weekday helper text is missing.");
+  }
+  if (!["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].every(day => html.includes("<span>" + day + "</span>"))) {
+    fail("All seven weekday toggle pills are not present.");
+  }
+  if (!appJs.includes('taskEndDate:$(\'taskDeadline\').value') ||
+      !appJs.includes("function updateTaskScheduleFieldsV140") ||
+      !appJs.includes("toggleOccurrenceV140")) {
+    fail("Repeat-until state binding or completion re-render handling is missing.");
+  }
+  if (!themeCss.includes('#dailyPriorityList .priority-item') ||
+      !themeCss.includes('#homeUpcomingList .upcoming-item') ||
+      !themeCss.includes('background:#FFFFFF!important') ||
+      !themeCss.includes('background:#232E28!important') ||
+      !themeCss.includes('backdrop-filter:none!important')) {
+    fail("Explicit opaque Light/Dark priority and upcoming card overrides are missing.");
+  }
+  if (!appJs.includes('class="task-check-icon"') ||
+      !themeCss.includes('.task-check .task-check-icon') ||
+      !themeCss.includes('#dailyPriorityList .task-check.checked')) {
+    fail("SVG checkbox checkmarks are not wired for the task list and priority cards.");
+  }
+  if (!themeCss.includes('body.zeno-ember #view-home .streak-flame {animation:none!important;')) {
+    fail("The legacy grayscale flame animation is still enabled.");
+  }
+  pass("ZENO 1.4.0 form layout, bounded repeat-until, card contrast and checkbox behavior are covered.");
+
 
 
 } catch (error) {

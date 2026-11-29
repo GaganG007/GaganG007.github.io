@@ -40,9 +40,9 @@ try {
     pass("Every service-worker precache asset exists.");
   }
 
-  if (!String(manifest.version || "").includes("once-task-cleanup")) fail("Manifest release identifier was not updated.");
+  if (!String(manifest.version || "").includes("weekly-goal-scheduler")) fail("Manifest release identifier was not updated.");
   if (!String(manifest.theme_color || "").toLowerCase().includes("efece6")) fail("Manifest theme colour is not the new light theme.");
-  if (!sw.includes("zeno-app-shell-v14-once-task-cleanup")) fail("Service-worker cache key was not bumped.");
+  if (!sw.includes("zeno-app-shell-v15-weekly-goal-scheduler")) fail("Service-worker cache key was not bumped.");
   if (!html.includes('class="zeno-ember"')) fail("Light theme body class missing.");
   if (!html.includes('href="css/ember-theme.css"')) fail("New theme stylesheet not linked.");
   if (!html.includes('src="js/app-experience.js"')) fail("Experience layer script not linked.");
@@ -99,6 +99,13 @@ try {
   }
   if (themeCss.includes("filter:blur(2px)")) fail("Blur is still enabled in the page-entry animation.");
   pass("Home timer, clean writing surfaces, neutral interactions and crisp rendering rules exist.");
+
+  if (!themeCss.includes("weekly-task-add") ||
+      !themeCss.includes("weekly-schedule-head") ||
+      !themeCss.includes(".weekday-picker input:checked+span")) {
+    fail("Weekly goal schedule controls are missing their Forest Sage styling.");
+  }
+  pass("Weekly goal schedule controls have responsive Forest Sage styling.");
 
 } catch (error) {
   console.error(error);

@@ -102,3 +102,66 @@ body.zeno-ember .btn.primary svg{stroke:#fff!important}
  body.zeno-ember .task-check,body.zeno-ember .task-check-icon path,
  body.zeno-ember .app,body.zeno-ember .brand-copy,body.zeno-ember .nav-text{transition:none!important}
 }
+
+
+/* ZENO 1.4.2 QA corrections: match the app's live markup and keep completed text readable. */
+body.zeno-ember .task-row,
+body.zeno-ember .task-row.done{opacity:1!important}
+body.zeno-ember .task-row.done .task-name{color:var(--polish-muted)!important;text-decoration:line-through;opacity:1!important}
+body.zeno-ember .task-row .task-meta{color:var(--polish-muted)!important;opacity:1!important}
+
+/* The task-list checkbox uses a text checkmark; keep the circle outlined when complete. */
+body.zeno-ember .task-check,
+body.zeno-ember .task-check.checked{
+  background:transparent!important;border:1.7px solid var(--polish-accent)!important;
+  color:var(--polish-accent)!important;box-shadow:none!important;
+}
+body.zeno-ember .task-check span{
+  display:block;font-size:0!important;line-height:1;opacity:0;
+  transform:scale(.55);transition:opacity .16s ease,transform .2s ease;
+}
+body.zeno-ember .task-check.checked span{
+  font-size:13px!important;opacity:1;transform:scale(1);
+  color:var(--polish-accent)!important;animation:zeno-check-pop .2s ease-out;
+}
+@keyframes zeno-check-pop{0%{transform:scale(.55)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+body.zeno-ember .task-check .task-check-icon{opacity:0}
+body.zeno-ember .task-check[aria-pressed="true"] .task-check-icon{opacity:1}
+body.zeno-ember .task-check[aria-pressed="true"] .task-check-icon path{stroke-dashoffset:0}
+
+/* Only the actual TOP 3 marker receives this treatment. */
+body.zeno-ember .command-row>.command-panel:first-child>.panel-head>.tag{
+  background:var(--polish-task)!important;color:var(--polish-ink)!important;
+  border:1px solid var(--polish-border)!important;font-weight:800;opacity:1!important;
+}
+
+/* Daily Rhythm uses .rhythm-day and .rhythm-bar-wrap in the live renderer. */
+body.zeno-ember .rhythm-day{color:var(--polish-ink)!important;opacity:1!important}
+body.zeno-ember .rhythm-day strong,
+body.zeno-ember .rhythm-day span{color:var(--polish-muted)!important;opacity:1!important}
+body.zeno-ember .rhythm-bar-wrap{background:color-mix(in srgb,var(--polish-muted) 18%,var(--polish-surface))!important}
+body.zeno-ember .rhythm-day .rhythm-bar{background:var(--polish-accent)!important;opacity:1!important}
+body.zeno-ember #insightChart{color:var(--polish-ink)!important;min-width:0}
+body.zeno-ember #insightChart svg{display:block;width:100%;height:auto;overflow:visible}
+body.zeno-ember #insightChart .chart-axis{fill:var(--polish-muted)!important;opacity:1!important}
+body.zeno-ember #insightChart .chart-gridline{stroke:var(--polish-border)!important}
+
+/* Sidebar labels fade/slide instead of disappearing with display:none. */
+body.zeno-ember .app .brand-copy,
+body.zeno-ember .app .nav-btn .nav-text,
+body.zeno-ember .app .nav-label{transition:opacity .2s ease,transform .24s ease,width .24s ease!important}
+body.zeno-ember .app.collapsed .brand-copy{display:block!important;width:0;min-width:0;opacity:0;overflow:hidden;transform:translateX(-6px)}
+body.zeno-ember .app.collapsed .nav-btn .nav-text{display:inline-block!important;width:0;min-width:0;opacity:0;overflow:hidden;transform:translateX(-6px)}
+body.zeno-ember .app.collapsed .nav-label{display:block!important;height:0;margin:0;padding:0;opacity:0;overflow:hidden;transform:translateX(-6px)}
+body.zeno-ember .app{transition:grid-template-columns .32s cubic-bezier(.2,.8,.2,1)!important}
+
+/* Explicit contrast for the primary action color in both themes. */
+body.zeno-ember .btn.primary,
+body.zeno-ember .btn.primary:hover,
+body.zeno-ember .btn.primary:focus-visible{color:#fff!important}
+@media(prefers-reduced-motion:reduce){
+ body.zeno-ember .task-check span,
+ body.zeno-ember .app .brand-copy,
+ body.zeno-ember .app .nav-btn .nav-text,
+ body.zeno-ember .app .nav-label{transition:none!important;animation:none!important}
+}

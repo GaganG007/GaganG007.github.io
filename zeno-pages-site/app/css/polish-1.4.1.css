@@ -67,8 +67,8 @@ body.zeno-ember .task-check.checked span{font-size:13px;color:#fff}
 body.zeno-ember .command-panel .tag{background:var(--polish-task)!important;color:var(--polish-ink)!important;border:1px solid var(--polish-border)!important;font-weight:800}
 /* 8: vibrant SVG streak flame. */
 body.zeno-ember .streak-flame svg{display:block;overflow:visible;filter:drop-shadow(0 2px 5px rgba(242,112,32,.28))}
-body.zeno-ember .streak-flame .flame-outer{fill:url(#zenoFlameOuter)!important}
-body.zeno-ember .streak-flame .flame-mid{fill:url(#zenoFlameMid)!important}
+body.zeno-ember .streak-flame .flame-outer{fill:#F47721!important}
+body.zeno-ember .streak-flame .flame-mid{fill:#FFB52E!important}
 body.zeno-ember .streak-flame .flame-core{fill:#FFF7D6!important}
 body.zeno-ember .streak-flame .flame-spark{stroke:#FFC46B!important}
 body.zeno-ember .streak-flame:not(.zero) svg defs{display:block}

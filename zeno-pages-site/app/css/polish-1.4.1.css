@@ -1,0 +1,104 @@
+/* ZENO 1.4.1 — UI polish overrides. App data/rendering remains unchanged. */
+body.zeno-ember{
+  --polish-ink:#202820;--polish-muted:#566257;--polish-border:#D8DED7;
+  --polish-surface:#F8FAF7;--polish-task:#F1F4F0;--polish-accent:#347A55;
+}
+body.zeno-ember[data-theme="dark"]{
+  --polish-ink:#F1F5F1;--polish-muted:#B7C3B9;--polish-border:#35463B;
+  --polish-surface:#1A241E;--polish-task:#222F27;--polish-accent:#52B788;
+}
+/* 2, 3, 6: opaque focus history, legible form controls and task text. */
+body.zeno-ember .focus-session-row{
+  background:var(--polish-task)!important;color:var(--polish-ink)!important;
+  border:1px solid var(--polish-border)!important;border-radius:12px;
+}
+body.zeno-ember .focus-session-row strong,
+body.zeno-ember .focus-session-row small,
+body.zeno-ember .task-name,
+body.zeno-ember .goal-task-row .task-name{color:var(--polish-ink)!important;opacity:1!important}
+body.zeno-ember .task-meta,
+body.zeno-ember .goal-task-row .task-meta,
+body.zeno-ember .project-desc,
+body.zeno-ember .project-meta{color:var(--polish-muted)!important;opacity:1!important}
+body.zeno-ember .task-row{background:var(--polish-task)!important;border-color:var(--polish-border)!important}
+body.zeno-ember .task-row.done .task-name{color:var(--polish-muted)!important;opacity:1!important}
+body.zeno-ember #customHours,body.zeno-ember #customMinutes,
+body.zeno-ember .custom-time-fields .field{
+  background:var(--polish-task)!important;color:var(--polish-ink)!important;
+  border:1px solid var(--polish-border)!important;outline:none;
+}
+body.zeno-ember #customHours:focus,body.zeno-ember #customMinutes:focus,
+body.zeno-ember .custom-time-fields .field:focus{
+  border-color:var(--polish-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--polish-accent) 20%,transparent)!important;
+}
+/* 4: chart plot area, rhythm bars and labels stay visible in either theme. */
+body.zeno-ember .chart-shell,body.zeno-ember .chart-shell svg,
+body.zeno-ember #insightChart{background:var(--polish-surface)!important;border-radius:12px}
+body.zeno-ember .chart-gridline{stroke:var(--polish-border)!important}
+body.zeno-ember .chart-axis{fill:var(--polish-muted)!important;opacity:1!important}
+body.zeno-ember .chart-bar-bg{fill:color-mix(in srgb,var(--polish-muted) 20%,var(--polish-surface))!important}
+body.zeno-ember .chart-bar{fill:var(--polish-accent)!important}
+body.zeno-ember .weekly-rhythm,body.zeno-ember .daily-rhythm,
+body.zeno-ember .rhythm-chart{background:var(--polish-surface)!important;color:var(--polish-ink)!important}
+body.zeno-ember .weekly-rhythm .bar,body.zeno-ember .daily-rhythm .bar,
+body.zeno-ember .rhythm-bar,body.zeno-ember .daily-rhythm-bar,
+body.zeno-ember .weekly-rhythm-bar{background:var(--polish-accent)!important;opacity:1!important}
+body.zeno-ember .weekly-rhythm text,body.zeno-ember .daily-rhythm text,
+body.zeno-ember .rhythm-chart text{fill:var(--polish-muted)!important}
+/* 5: outlined circle checkbox with animated stroke check. */
+body.zeno-ember .task-check{
+  width:21px!important;height:21px!important;min-width:21px!important;
+  display:grid!important;place-items:center!important;padding:0!important;
+  border:1.7px solid var(--polish-muted)!important;border-radius:50%!important;
+  background:transparent!important;color:var(--polish-accent)!important;
+  box-shadow:none!important;transition:border-color .18s,background .18s,transform .18s!important;
+}
+body.zeno-ember .task-check:hover{border-color:var(--polish-accent)!important;transform:scale(1.06)}
+body.zeno-ember .task-check.checked{background:var(--polish-accent)!important;border-color:var(--polish-accent)!important;color:#fff!important}
+body.zeno-ember .task-check-icon{width:13px;height:13px;display:block;opacity:0;overflow:visible}
+body.zeno-ember .task-check-icon path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .22s ease}
+body.zeno-ember .task-check.checked .task-check-icon,
+body.zeno-ember .task-check[aria-pressed="true"] .task-check-icon{opacity:1}
+body.zeno-ember .task-check.checked .task-check-icon path,
+body.zeno-ember .task-check[aria-pressed="true"] .task-check-icon path{stroke-dashoffset:0}
+body.zeno-ember .task-check span{font-size:0}
+body.zeno-ember .task-check.checked span{font-size:13px;color:#fff}
+/* 7: TOP 3 badge contrast. */
+body.zeno-ember .command-panel .tag{background:var(--polish-task)!important;color:var(--polish-ink)!important;border:1px solid var(--polish-border)!important;font-weight:800}
+/* 8: vibrant SVG streak flame. */
+body.zeno-ember .streak-flame svg{display:block;overflow:visible;filter:drop-shadow(0 2px 5px rgba(242,112,32,.28))}
+body.zeno-ember .streak-flame .flame-outer{fill:url(#zenoFlameOuter)!important}
+body.zeno-ember .streak-flame .flame-mid{fill:url(#zenoFlameMid)!important}
+body.zeno-ember .streak-flame .flame-core{fill:#FFF7D6!important}
+body.zeno-ember .streak-flame .flame-spark{stroke:#FFC46B!important}
+body.zeno-ember .streak-flame:not(.zero) svg defs{display:block}
+body.zeno-ember .streak-flame:not(.zero) svg{--flame-visible:1}
+body.zeno-ember .streak-flame:not(.zero) svg path.flame-outer{filter:drop-shadow(0 0 5px rgba(255,120,32,.35))}
+body.zeno-ember .streak-flame:not(.zero) svg::before{content:""}
+/* 9: logo/subtitle adapt to theme. */
+body.zeno-ember .brand-name{color:var(--polish-ink)!important}
+body.zeno-ember .brand-sub{color:var(--polish-muted)!important;opacity:1!important}
+body.zeno-ember .nav-label{color:var(--polish-muted)!important}
+body.zeno-ember .nav-btn{color:var(--polish-muted)!important}
+body.zeno-ember .nav-btn.active{color:var(--polish-accent)!important}
+/* 10: remove Notes count badge entirely. */
+body.zeno-ember #navNotesCount{display:none!important}
+/* 11: smooth rail/content geometry and label collapse. */
+body.zeno-ember .app{transition:grid-template-columns .32s cubic-bezier(.2,.8,.2,1)!important}
+body.zeno-ember .sidebar{transition:padding .28s ease,background-color .2s ease!important}
+body.zeno-ember .brand-copy,body.zeno-ember .nav-text,body.zeno-ember .nav-label{
+  transition:opacity .18s ease,transform .24s ease!important;
+}
+body.zeno-ember .app.collapsed .brand-copy,
+body.zeno-ember .app.collapsed .nav-text,
+body.zeno-ember .app.collapsed .nav-label{opacity:0!important;transform:translateX(-5px)!important}
+/* 13: white text on every primary green action in light and dark modes. */
+body.zeno-ember .btn.primary,
+body.zeno-ember .btn.primary:hover,
+body.zeno-ember button.btn.primary,
+body.zeno-ember input.btn.primary{color:#fff!important}
+body.zeno-ember .btn.primary svg{stroke:#fff!important}
+@media(prefers-reduced-motion:reduce){
+ body.zeno-ember .task-check,body.zeno-ember .task-check-icon path,
+ body.zeno-ember .app,body.zeno-ember .brand-copy,body.zeno-ember .nav-text{transition:none!important}
+}
